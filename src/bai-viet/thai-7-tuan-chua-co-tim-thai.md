@@ -3,6 +3,9 @@ title: "Thai 7 tuần chưa có tim thai: có phải thai hỏng không?"
 description: "Siêu âm thai 7 tuần chưa thấy tim thai chưa chắc là thai hỏng. Vì sao có thể do tính sai tuổi thai, khi nào siêu âm lại, khi nào cần khám ngay?"
 category: Hỏi đáp
 date: 2026-12-02
+image: /assets/images/bai-viet/thai-7-tuan-chua-co-tim-thai.jpg
+imageAlt: "Hai vợ chồng ngồi chờ ở phòng khám, người vợ cầm tờ kết quả siêu âm"
+imageCredit: "minh họa, tạo bằng AI"
 ---
 
 **Câu hỏi:** "Em tính theo kỳ kinh cuối thì thai đã 7 tuần, đi siêu âm thấy có túi thai nhưng bác sĩ nói chưa thấy tim thai, hẹn 1 tuần sau siêu âm lại. Em rất lo, có phải thai bị hỏng rồi không ạ?"

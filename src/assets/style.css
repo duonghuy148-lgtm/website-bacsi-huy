@@ -119,7 +119,8 @@ section{padding-block:clamp(3rem,6vw,4.5rem)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .thumb{text-decoration:none;aspect-ratio:16/10;background:linear-gradient(135deg,var(--accent-soft),var(--rose-soft));display:grid;place-items:center;padding:1rem;text-align:center;color:var(--accent-deep);font:600 1rem var(--display)}
 :root[data-theme="dark"] .thumb{color:var(--ink)}
-.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb:has(img){padding:0;overflow:hidden}
 .card .body{padding:1.1rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .meta{display:flex;flex-wrap:wrap;gap:.2rem .7rem;font-size:.8rem;color:var(--muted)}
 .meta .cat{color:var(--accent);font-weight:600;text-decoration:none}

@@ -3,6 +3,9 @@ title: "U xơ tử cung: khi nào theo dõi, khi nào cần mổ?"
 description: "Phần lớn u xơ tử cung lành tính, không cần mổ. Khi nào chỉ cần siêu âm theo dõi, khi nào nên điều trị, các cách điều trị và dấu hiệu cần đi khám sớm."
 category: Phẫu thuật phụ khoa
 date: 2026-12-03
+image: /assets/images/bai-viet/u-xo-tu-cung-khi-nao-can-mo.jpg
+imageAlt: "Người phụ nữ nghe bác sĩ giải thích trên mô hình tử cung"
+imageCredit: "minh họa, tạo bằng AI"
 ---
 
 Không phải ai có u xơ tử cung cũng cần mổ. U xơ là khối u lành tính của cơ tử cung, gặp ở rất nhiều phụ nữ trong độ tuổi sinh sản, và phần lớn không gây triệu chứng. Bác sĩ chỉ cân nhắc điều trị khi u gây rong kinh, thiếu máu, đau, chèn ép, ảnh hưởng tới việc có thai, hoặc to nhanh bất thường.

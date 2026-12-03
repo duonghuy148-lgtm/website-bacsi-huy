@@ -3,6 +3,9 @@ title: "Lịch khám thai: mẹ bầu cần đi khám vào những tuần nào?"
 description: "Lịch khám thai từ lúc biết có thai đến khi sinh: các mốc siêu âm, xét nghiệm, tiêm phòng quan trọng và dấu hiệu cần đi khám ngay, theo hướng dẫn Bộ Y tế."
 category: Thai sản
 date: 2026-12-01
+image: /assets/images/bai-viet/lich-kham-thai.jpg
+imageAlt: "Mẹ bầu đánh dấu lịch hẹn khám thai trên tờ lịch treo tường"
+imageCredit: "minh họa, tạo bằng AI"
 ---
 
 Mẹ bầu nên đi khám ngay khi biết có thai, sau đó khám theo các mốc chính: 11–13 tuần 6 ngày, 18–22 tuần, 24–28 tuần, 30–32 tuần và khám dày hơn từ tuần 36 đến khi sinh. Bộ Y tế quy định tối thiểu 4 lần khám trong thai kỳ, còn Tổ chức Y tế Thế giới (WHO) khuyến nghị ít nhất 8 lần tiếp xúc với nhân viên y tế. Thực tế, bác sĩ sẽ hẹn lịch cụ thể theo tình trạng của từng mẹ.

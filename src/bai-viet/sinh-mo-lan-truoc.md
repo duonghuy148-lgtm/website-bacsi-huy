@@ -3,6 +3,9 @@ title: "Lần trước sinh mổ, lần này có sinh thường được không?
 description: "Mổ lấy thai một lần vẫn có thể sinh thường ở lần sau nếu đủ điều kiện. Bác sĩ cân nhắc những gì, nguy cơ vỡ tử cung ra sao, mẹ nên chuẩn bị gì khi đi khám?"
 category: Thai sản
 date: 2026-11-30
+image: /assets/images/bai-viet/sinh-mo-lan-truoc.jpg
+imageAlt: "Hai vợ chồng, người vợ đang mang thai, nghe bác sĩ tư vấn bên mô hình tử cung"
+imageCredit: "minh họa, tạo bằng AI"
 ---
 
 Có. Nhiều mẹ đã mổ lấy thai một lần vẫn có thể sinh thường ở lần sau, nếu vết mổ cũ thuận lợi, thai kỳ lần này không có chống chỉ định và mẹ sinh tại bệnh viện sẵn sàng mổ cấp cứu. Theo các hướng dẫn quốc tế, khoảng 3 trong 4 mẹ được chọn lựa phù hợp và thử sinh thường sẽ sinh thường thành công. Quyết định cuối cùng cần bác sĩ khám và bàn kỹ với gia đình.

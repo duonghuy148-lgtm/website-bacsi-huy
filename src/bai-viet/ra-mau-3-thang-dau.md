@@ -3,6 +3,9 @@ title: "Ra máu khi mang thai 3 tháng đầu: khi nào cần đi khám ngay?"
 description: "Ra máu 3 tháng đầu có thể chỉ do phôi làm tổ, nhưng cũng có thể là dọa sảy hay thai ngoài tử cung. Dấu hiệu nào cần đến viện ngay, mẹ bầu nên làm gì?"
 category: Thai sản
 date: 2026-11-28
+image: /assets/images/bai-viet/ra-mau-3-thang-dau.jpg
+imageAlt: "Người phụ nữ mang thai giai đoạn đầu ngồi trên sofa, tay đặt lên bụng, cầm điện thoại chuẩn bị gọi bác sĩ"
+imageCredit: "minh họa, tạo bằng AI"
 ---
 
 Ra máu trong 3 tháng đầu thai kỳ khá thường gặp: khoảng 15 đến 25 trong 100 mẹ bầu có lúc ra máu ở giai đoạn này, và nhiều người vẫn sinh con khỏe mạnh. Tuy vậy, ra máu cũng có thể là dấu hiệu của dọa sảy thai hoặc thai ngoài tử cung. Vì vậy, dù ra ít hay nhiều, mẹ bầu nên đi khám để biết chắc thai đang ở đâu và có phát triển bình thường không.
