@@ -1,0 +1,24 @@
+{#- Form đặt câu hỏi cho bác sĩ (trang chủ và trang /hoi-dap/).
+    Có site.questionEndpoint (Google Apps Script, xem docs/hoi-dap-google-sheets.md): câu hỏi vào Google Sheet và Gmail của bác sĩ.
+    Chưa có: web chép sẵn câu hỏi rồi mở Zalo của bác sĩ để bệnh nhân dán và gửi. -#}
+{%- set qMode = "sheet" if site.questionEndpoint else "zalo" -%}
+<form class="panel qa-form" id="dat-cau-hoi" data-mode="{{ qMode }}" data-endpoint="{{ site.questionEndpoint }}" data-zalo="{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}" novalidate>
+  <h3>Gửi câu hỏi cho bác sĩ</h3>
+  <p class="qa-warn"><b>Không dùng cho cấp cứu.</b> Nếu đang ra máu nhiều, đau bụng dữ dội, sốt cao, vỡ ối, thai máy ít hẳn, co giật hoặc khó thở, hãy đến ngay cơ sở y tế gần nhất hoặc gọi 115, không chờ trả lời online.</p>
+  <div{% if qMode == "sheet" %} class="row"{% endif %}>
+    <label>Tên của bạn<input name="name" autocomplete="given-name" maxlength="60" placeholder="Ví dụ: chị Lan" required></label>
+    {%- if qMode == "sheet" %}
+    <label>Số điện thoại / Zalo<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Để bác sĩ trả lời bạn" required></label>
+    {%- endif %}
+  </div>
+  <label>Câu hỏi của bạn<textarea name="question" rows="5" maxlength="2000" required placeholder="Ví dụ: Em 30 tuổi, lần trước sinh mổ, nay có thai 20 tuần. Lần này em có sinh thường được không ạ?"></textarea></label>
+  <p class="small">Nên ghi tuổi, tuần thai (nếu đang mang thai), triệu chứng và kết quả khám gần nhất để bác sĩ trả lời sát hơn. Không cần ghi họ tên đầy đủ.</p>
+  <label class="check"><input type="checkbox" name="public" value="1"><span>Đồng ý để bác sĩ đăng câu hỏi lên mục Hỏi đáp, đã bỏ tên, số điện thoại và mọi chi tiết nhận ra bạn.</span></label>
+  {%- if qMode == "sheet" %}
+  <label class="check"><input type="checkbox" name="consent" value="1" required><span>Tôi đồng ý để bác sĩ lưu thông tin trên để liên hệ và trả lời câu hỏi của tôi.</span></label>
+  {%- endif %}
+  <label class="hp" aria-hidden="true">Bỏ trống ô này<input name="website" tabindex="-1" autocomplete="off"></label>
+  <button class="btn{% if qMode == 'zalo' %} zalo-btn{% endif %}" type="submit">{% if qMode == "sheet" %}Gửi câu hỏi cho bác sĩ{% else %}Gửi câu hỏi qua Zalo{% endif %}</button>
+  <p class="small">{% if qMode == "sheet" %}Bác sĩ trả lời qua điện thoại hoặc Zalo bạn để lại. Tư vấn miễn phí.{% else %}Web chép sẵn câu hỏi, bạn chỉ cần dán vào Zalo của bác sĩ ({{ site.phone }}) và gửi. Tư vấn miễn phí.{% endif %}</p>
+  <div class="ok qa-msg" role="status" hidden></div>
+</form>

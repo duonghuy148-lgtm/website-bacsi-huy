@@ -1,0 +1,50 @@
+---
+layout: base.njk
+title: Hỏi đáp cùng bác sĩ
+permalink: /hoi-dap/
+# Dựng trang này sau các bài viết để đọc được câu hỏi trong bài Hỏi đáp
+eleventyImport:
+  collections: ["posts"]
+description: Gửi câu hỏi về mang thai, sau sinh, bệnh phụ khoa cho BS. Dương Mạnh Huy và đọc các câu hỏi bác sĩ đã trả lời. Tư vấn miễn phí.
+---
+{% from "qa.njk" import qaItem with context %}
+{% set hoiDap = collections.posts | byCategory("Hỏi đáp") %}
+<section class="qa-hero">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>›</span><span>Hỏi đáp</span></nav>
+    <div class="qa-page">
+      <div>
+        <p class="eyebrow">Hỏi đáp · miễn phí</p>
+        <h1 style="margin-top:.6rem">Đặt câu hỏi cho bác sĩ</h1>
+        <p class="lead">Thắc mắc về mang thai, sau sinh hay bệnh phụ khoa? Gửi câu hỏi, {{ site.doctorName }} trả lời miễn phí. Câu hỏi hay sẽ được đăng ẩn danh kèm câu trả lời để nhiều chị em cùng đọc.</p>
+        <ol class="qa-steps">
+          {%- if site.questionEndpoint %}
+          <li><span>Viết câu hỏi, để lại số điện thoại hoặc Zalo.</span></li>
+          <li><span>Bác sĩ đọc và trả lời bạn qua điện thoại hoặc Zalo.</span></li>
+          {%- else %}
+          <li><span>Viết câu hỏi, bấm <b>Gửi câu hỏi qua Zalo</b>.</span></li>
+          <li><span>Dán câu hỏi vào Zalo của bác sĩ và gửi. Bác sĩ trả lời bạn trên Zalo.</span></li>
+          {%- endif %}
+          <li><span>Nếu bạn đồng ý, câu hỏi được đăng ẩn danh kèm câu trả lời ở mục Hỏi đáp.</span></li>
+        </ol>
+        <p class="small" style="margin-top:1.2rem">Tư vấn online không thay thế khám trực tiếp. Bác sĩ có thể hẹn bạn đi khám khi cần xem thêm.</p>
+      </div>
+      {% include "hoi-dap-form.njk" %}
+    </div>
+  </div>
+</section>
+
+<section class="soft" id="da-tra-loi">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Đã trả lời</p><h2 style="margin-top:.4rem">Câu hỏi bác sĩ đã trả lời</h2><p>Câu hỏi bạn đọc gửi và câu hỏi thường gặp, đã bỏ mọi thông tin cá nhân.</p></div></div>
+    {% if hoiDap.length %}
+    <div class="qa-list">{% for post in hoiDap %}{{ qaItem(post) }}{% endfor %}</div>
+    {% else %}
+    <p style="color:var(--muted)">Các câu trả lời đầu tiên sẽ sớm được đăng ở đây.</p>
+    {% endif %}
+    <aside class="post-cta">
+      <p><strong>Bác sĩ tư vấn miễn phí qua số điện thoại {{ site.phone }}.</strong> Bác sĩ khám và phẫu thuật tại {{ site.hospital }}.</p>
+      <div><a class="btn" href="/#dat-lich">Đăng ký khám</a><a class="btn zalo-btn" href="{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}">Nhắn Zalo {{ site.phone }}</a></div>
+    </aside>
+  </div>
+</section>

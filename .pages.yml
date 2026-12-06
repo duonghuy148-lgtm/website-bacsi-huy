@@ -81,3 +81,4 @@ content:
       - { name: hoursConfirmed, label: Giờ khám đã chính xác (bật để hiện trạng thái mở cửa), type: boolean }
       - { name: bio, label: Tiểu sử ngắn, type: text }
       - { name: bookingEndpoint, label: Link nhận form đặt lịch (Google Apps Script), type: string }
+      - { name: questionEndpoint, label: Link nhận câu hỏi mục Hỏi đáp (Google Apps Script; để trống thì câu hỏi gửi qua Zalo), type: string }

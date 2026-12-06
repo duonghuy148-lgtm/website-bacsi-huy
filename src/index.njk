@@ -1,7 +1,10 @@
 ---
 layout: base.njk
+eleventyImport:
+  collections: ["posts"]
 ---
 {% from "card.njk" import card %}
+{% from "qa.njk" import qaItem with context %}
 {% set zaloHref %}{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}#dat-lich{% endif %}{% endset %}
 <section class="hero">
   <div class="wrap">
@@ -86,7 +89,11 @@ layout: base.njk
       <p class="small" style="margin-top:1rem">Tư vấn online không thay thế khám trực tiếp. Khi có dấu hiệu cấp cứu, hãy đến cơ sở y tế gần nhất hoặc gọi 115.</p>
       <div class="cta"><a class="btn zalo-btn" href="{{ zaloHref }}">Nhắn Zalo ngay</a></div>
     </div>
-    <div class="media"><div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="6" width="28" height="52" rx="5"/><path d="M26 22h12M26 30h8M28 50h8"/></svg><p>Ảnh minh họa tư vấn online<br><span class="ph">[ảnh chụp màn hình Zalo đã che thông tin]</span></p></div></div>
+    <figure class="media zalo-shot">
+      <p class="eyebrow">Cảm nhận của sản phụ</p>
+      <img src="/assets/images/cam-nhan-san-phu-1.jpg" width="1080" height="610" loading="lazy" alt="Tin nhắn Zalo của một sản phụ gửi bác sĩ: Dạ, e cảm ơn Bác Sĩ nhiều lắm ạ! Ko chỉ vì sự giúp đỡ mà còn vì cái tâm và sự tận tụy của Bác với bệnh nhân, e thực sự rất cảm kích và trân quý. Sau này có người quen hay ai cần, e nhất định sẽ giới thiệu mọi người qua chỗ Bác ạ. Chúc Bác luôn thật nhiều sức khỏe, bình an và luôn giữ vững tâm huyết với nghề nha Bác!">
+      <figcaption>Tin nhắn cảm ơn của một sản phụ gửi bác sĩ qua Zalo. Ảnh đại diện đã được che để giữ kín thông tin người gửi.</figcaption>
+    </figure>
   </div>
 </section>
 </div>
@@ -117,6 +124,25 @@ layout: base.njk
   </div>
 </section>
 {% endif %}
+
+{% set hoiDap = collections.posts | byCategory("Hỏi đáp") | limit(3) %}
+<section class="soft" id="hoi-dap">
+  <div class="wrap qa-home">
+    <div class="qa-intro">
+      <p class="eyebrow">Hỏi đáp</p>
+      <h2 style="margin-top:.4rem">Đặt câu hỏi cho bác sĩ</h2>
+      <p class="desc">Thắc mắc về mang thai, sau sinh hay bệnh phụ khoa? Gửi câu hỏi, bác sĩ trả lời miễn phí. Câu hỏi hay được đăng ẩn danh kèm câu trả lời.</p>
+    </div>
+    {% include "hoi-dap-form.njk" %}
+    <div class="qa-side">
+      {% if hoiDap.length %}
+      <h3 class="qa-side-h">Câu hỏi bác sĩ đã trả lời</h3>
+      <div class="qa-list">{% for post in hoiDap %}{{ qaItem(post, true) }}{% endfor %}</div>
+      {% endif %}
+      <a class="btn ghost" href="/hoi-dap/#da-tra-loi">Xem tất cả hỏi đáp</a>
+    </div>
+  </div>
+</section>
 
 <section class="band">
   <div class="wrap">

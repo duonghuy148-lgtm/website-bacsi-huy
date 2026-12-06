@@ -38,6 +38,18 @@ export default function (eleventyConfig) {
     const same = others.filter((p) => p.data.category === category);
     return [...same, ...others.filter((p) => p.data.category !== category)].slice(0, n);
   });
+  // Câu hỏi của bạn đọc trong bài Hỏi đáp: lấy ô `question` nếu có, không thì lấy đoạn
+  // mở đầu bằng **Câu hỏi:** "..." trong bài (mẫu bài Hỏi đáp đang dùng).
+  eleventyConfig.addFilter("cauHoi", (post) => {
+    if (post.data.question) return String(post.data.question);
+    const m = String(post.content || "").match(/<strong>\s*Câu hỏi:?\s*<\/strong>:?\s*([\s\S]*?)<\/p>/i);
+    if (!m) return "";
+    return m[1]
+      .replace(/<[^>]+>/g, "")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+      .replace(/^[\s"“”]+|[\s"“”]+$/g, "")
+      .trim();
+  });
   // Lấy mã video từ link TikTok dạng https://www.tiktok.com/@kenh/video/1234567890
   eleventyConfig.addFilter("tiktokId", (url) => (String(url || "").match(/\/video\/(\d+)/) || [])[1] || "");
 

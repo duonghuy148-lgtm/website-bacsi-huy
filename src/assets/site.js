@@ -81,4 +81,51 @@
     out.innerHTML = "Ngày rụng trứng dự kiến: <b>" + fmt(o) + "</b><br>Khoảng dễ thụ thai: <b>" + fmt(addDays(o, -5)) + " – " + fmt(addDays(o, 1)) + "</b><br>Kỳ kinh tiếp theo dự kiến: <b>" + fmt(next) + "</b>" +
       "<br><span class=\"small\">Chỉ ước tính cho chu kỳ đều, không dùng làm biện pháp tránh thai.</span>";
   });
+
+  // Form đặt câu hỏi cho bác sĩ (mục Hỏi đáp). data-mode="sheet": gửi vào Google Apps Script
+  // (docs/hoi-dap-google-sheets.md). data-mode="zalo": chép sẵn câu hỏi rồi mở Zalo của bác sĩ.
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  document.querySelectorAll(".qa-form").forEach(function (form) {
+    var msg = form.querySelector(".qa-msg"), btn = form.querySelector("button[type=submit]");
+    var el = function (n) { return form.elements.namedItem(n); };
+    function say(html) { msg.hidden = false; msg.innerHTML = html; }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = el("name").value.trim(), q = el("question").value.trim();
+      var phone = el("phone") ? el("phone").value.trim() : "";
+      var isPublic = el("public") && el("public").checked;
+      if (!name) { say("Vui lòng nhập tên để bác sĩ tiện xưng hô."); el("name").focus(); return; }
+      if (el("phone") && phone.replace(/\D/g, "").length < 9) { say("Vui lòng nhập số điện thoại hoặc Zalo để bác sĩ trả lời bạn."); el("phone").focus(); return; }
+      if (q.length < 10) { say("Vui lòng viết câu hỏi cụ thể hơn một chút."); el("question").focus(); return; }
+      if (el("consent") && !el("consent").checked) { say("Vui lòng đánh dấu đồng ý để bác sĩ lưu thông tin và trả lời bạn."); el("consent").focus(); return; }
+      if (el("website") && el("website").value) { say("Đã gửi câu hỏi."); form.reset(); return; } // ô bẫy chống thư rác
+
+      if (form.dataset.mode === "sheet") {
+        btn.disabled = true;
+        say("Đang gửi...");
+        var body = new URLSearchParams({ name: name, phone: phone, question: q, public: isPublic ? "1" : "", page: location.pathname });
+        fetch(form.dataset.endpoint, { method: "POST", mode: "no-cors", body: body })
+          .then(function () {
+            say("<b>Đã gửi câu hỏi.</b> Bác sĩ sẽ trả lời bạn qua số " + esc(phone) + ". Nếu triệu chứng nặng lên, hãy đi khám ngay, không chờ trả lời.");
+            form.reset();
+          })
+          .catch(function () { say("Chưa gửi được, có thể do mạng. Vui lòng thử lại hoặc nhắn Zalo cho bác sĩ."); })
+          .finally(function () { btn.disabled = false; });
+        return;
+      }
+
+      var text = "Chào bác sĩ, em là " + name + ". Em gửi câu hỏi từ website:\n\n" + q +
+        (isPublic ? "\n\n(Em đồng ý để bác sĩ đăng câu hỏi lên mục Hỏi đáp, đã bỏ thông tin cá nhân.)" : "");
+      var open = '<a class="btn zalo-btn" href="' + esc(form.dataset.zalo) + '" target="_blank" rel="noopener">Mở Zalo của bác sĩ</a>';
+      function done(copied) {
+        say(copied
+          ? "<b>Đã chép sẵn câu hỏi.</b> Bấm nút dưới để mở Zalo của bác sĩ, nhấn giữ ô nhập tin, chọn <b>Dán</b> rồi gửi.<br>" + open
+          : "Bạn hãy chép đoạn dưới đây, mở Zalo của bác sĩ, dán vào và gửi.<textarea readonly rows=\"5\">" + esc(text) + "</textarea>" + open);
+        var ta = msg.querySelector("textarea");
+        if (ta) { ta.focus(); ta.select(); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
+  });
 })();

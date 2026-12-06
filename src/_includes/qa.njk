@@ -1,0 +1,16 @@
+{#- Một câu hỏi đã được bác sĩ trả lời (bài chuyên mục Hỏi đáp). compact: bản gọn cho trang chủ. -#}
+{% macro qaItem(post, compact) %}
+{%- set q = post | cauHoi -%}
+<article class="qa">
+  {%- if q %}
+  <p class="qa-q"><span class="qa-tag" aria-hidden="true">Hỏi</span><span>“{{ q | truncate(150 if compact else 320, false, "…") }}”</span></p>
+  {%- endif %}
+  <div class="qa-a"><span class="qa-tag a" aria-hidden="true">Đáp</span>
+    <div>
+      <h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
+      {%- if not compact %}<p>{{ post.data.description }}</p>{% endif %}
+      <p class="qa-by">{{ site.doctorName }} trả lời · {{ post.date | ngay }} · <a href="{{ post.url }}">Đọc câu trả lời →</a></p>
+    </div>
+  </div>
+</article>
+{% endmacro %}

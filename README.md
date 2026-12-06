@@ -31,10 +31,17 @@ Những chỗ còn để trong ngoặc vuông `[...]` là thông tin giữ chỗ
 
 Xem [docs/dat-lich-google-sheets.md](docs/dat-lich-google-sheets.md).
 
+## Mục Hỏi đáp (bệnh nhân đặt câu hỏi)
+
+Trang `/hoi-dap/` và khối "Đặt câu hỏi cho bác sĩ" trên trang chủ. Danh sách câu đã trả lời lấy tự động từ các bài chuyên mục **Hỏi đáp** (đoạn `**Câu hỏi:** "..."` đầu bài).
+
+Form chạy theo cách Zalo cho tới khi có link nhận câu hỏi. Muốn câu hỏi về Gmail và Google Sheet: xem [docs/hoi-dap-google-sheets.md](docs/hoi-dap-google-sheets.md).
+
 ## Lưu ý nội dung y tế
 
 - Không cam kết, không hứa hẹn hiệu quả điều trị; không dùng hình ảnh "trước – sau".
 - Không đăng thông tin hay hình ảnh nhận diện được bệnh nhân khi chưa có đồng ý bằng văn bản.
+- Cảm nhận của bệnh nhân (ảnh tin nhắn): che ảnh đại diện, tên, số điện thoại; chỉ đăng khi người gửi đồng ý; không chọn lời khen về kết quả điều trị.
 - Bài mẫu có `sample: true` sẽ hiện dòng cảnh báo cho tới khi bác sĩ duyệt và bỏ đánh dấu.
 
 ## Chạy thử trên máy

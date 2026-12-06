@@ -19,6 +19,7 @@
   "tiktokHandle": "@bsmanhhuy.sanc",
   "tiktokFollowers": "",
   "bookingEndpoint": "",
+  "questionEndpoint": "",
   "hoursConfirmed": true,
   "hours": [
     {
