@@ -103,6 +103,11 @@
     {
       "name": "Bản tin Y khoa",
       "slug": "ban-tin-y-khoa"
+    },
+    {
+      "name": "Nhật ký bác sĩ",
+      "slug": "nhat-ky-bac-si",
+      "desc": "Những ca bệnh đặc biệt bác sĩ ghi lại sau giờ trực: điều trăn trở, điều học được và điều chị em nên biết. Mọi chi tiết có thể nhận ra người bệnh đều được lược bỏ."
     }
   ],
   "videos": [

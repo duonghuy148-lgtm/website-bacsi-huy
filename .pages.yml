@@ -29,7 +29,13 @@ content:
         label: Chuyên mục
         type: select
         options:
-          values: [Thai sản, Phẫu thuật phụ khoa, Phụ khoa, Hỏi đáp, Bản tin Y khoa]
+          values: [Thai sản, Phẫu thuật phụ khoa, Phụ khoa, Hỏi đáp, Bản tin Y khoa, Nhật ký bác sĩ]
+      - name: quote
+        label: Câu trích nổi bật (chỉ cho Nhật ký bác sĩ, hiện ở trang chủ và đầu bài)
+        type: text
+      - name: consent
+        label: Người bệnh hoặc gia đình đã đồng ý cho chia sẻ (chỉ cho Nhật ký bác sĩ)
+        type: boolean
       - name: date
         label: Ngày đăng
         type: date
