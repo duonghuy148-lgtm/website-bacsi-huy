@@ -4,7 +4,6 @@ description: "Que thử thai hai lần âm tính, siêu âm lại thấy song th
 category: Nhật ký bác sĩ
 date: 2026-12-08
 quote: "Tháo xong ba vòng xoắn, cả kíp chỉ biết đứng chờ. Khoảng mười phút sau, buồng trứng hồng dần trở lại."
-draft: true
 ---
 
 Có những ca bệnh đã qua nhiều năm mà tôi vẫn nhớ từng chi tiết. Ca này xảy ra trong những tháng tôi công tác ở một bệnh viện huyện vùng cao, nơi mỗi quyết định đều phải tính đến chuyện thiếu thuốc và đường chuyển viện xa.
