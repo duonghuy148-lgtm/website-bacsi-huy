@@ -27,17 +27,22 @@ layout: base.njk
         {{ content | safe }}
       </div>
       {% if isDiary %}<p class="diary-note">Câu chuyện có thật. Để giữ bí mật cho người bệnh, bài viết đã lược bỏ tên, tuổi, thời gian, nơi ở và mọi chi tiết có thể nhận ra người bệnh.{% if consent %} Người bệnh và gia đình đã đồng ý cho bác sĩ chia sẻ câu chuyện này.{% endif %}</p>{% endif %}
-      <aside class="author-box" aria-label="Bác sĩ phụ trách bài viết">
-        <span class="mark" aria-hidden="true">MH</span>
-        <div>
-          <p><a href="/#gioi-thieu"><b>BSCK. Dương Mạnh Huy</b></a></p>
-          <p class="small">Bác sĩ Khoa Điều trị theo yêu cầu, {{ site.hospital }}</p>
-          <p class="small">Đăng ngày {{ page.date | ngay }}{% if updated %} · Cập nhật ngày {{ updated | ngay }}{% endif %}</p>
+      <aside class="doc-card" aria-label="Bác sĩ phụ trách bài viết">
+        <div class="doc-card-head">
+          <span class="mark" aria-hidden="true">MH</span>
+          <div>
+            <p class="doc-name"><a href="/#gioi-thieu">BSCK. Dương Mạnh Huy</a></p>
+            <p class="small">Bác sĩ Khoa Điều trị theo yêu cầu, {{ site.hospital }}</p>
+          </div>
         </div>
-      </aside>
-      <aside class="post-cta">
-        <p><strong>Bác sĩ tư vấn miễn phí qua số điện thoại {{ site.phone }}.</strong> Bác sĩ khám và phẫu thuật tại {{ site.hospital }}.</p>
-        <div><a class="btn" href="/#dat-lich">Đăng ký khám</a><a class="btn zalo-btn" href="{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}">Nhắn Zalo {{ site.phone }}</a></div>
+        <ul class="doc-lines">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>Tư vấn miễn phí: <a href="tel:{{ site.phone | replace(' ', '') }}"><b>{{ site.phone }}</b></a> (gọi hoặc Zalo)</span></li>
+          {% if site.hotline %}<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h2v-7H5v-1a7 7 0 0 1 14 0v1h-3v7h3v1h-6v2h6a2 2 0 0 0 2-2v-9a9 9 0 0 0-9-9z"/></svg><span>Hotline: <a href="tel:{{ site.hotline | replace(' ', '') }}"><b>{{ site.hotline }}</b></a></span></li>{% endif %}
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4z"/></svg><span>Khám và phẫu thuật tại {{ site.hospital }}</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Địa chỉ: <a href="https://www.google.com/maps/search/?api=1&query={{ (site.hospital + ', ' + site.hospitalAddress) | urlencode }}" target="_blank" rel="noopener">{{ site.hospitalAddress }}</a></span></li>
+        </ul>
+        <div class="doc-actions"><a class="btn" href="tel:{{ site.phone | replace(' ', '') }}">Gọi tư vấn</a><a class="btn zalo-btn" href="{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}">Nhắn Zalo</a><a class="btn ghost" href="/#dat-lich">Đăng ký khám</a></div>
+        <p class="small doc-date">Đăng ngày {{ page.date | ngay }}{% if updated %} · Cập nhật ngày {{ updated | ngay }}{% endif %}</p>
       </aside>
       <p class="small" style="margin-top:1.4rem">Bài viết mang tính tham khảo, không thay thế việc thăm khám trực tiếp. Khi có dấu hiệu bất thường như ra máu nhiều, đau bụng dữ dội, hãy đến cơ sở y tế gần nhất hoặc gọi 115.</p>
       {% set rel = collections.posts | related(page.url, category, 3) %}
