@@ -105,7 +105,7 @@ eleventyImport:
       <a class="btn ghost" href="/bai-viet/">Xem tất cả bài viết</a>
     </div>
     <div class="cards">
-      {% for post in collections.posts | exceptCategory("Bản tin Y khoa") | limit(6) %}{{ card(post, site.categories) }}{% endfor %}
+      {% for post in collections.posts | exceptCategory("Bản tin Y khoa") | exceptCategory("Nhật ký bác sĩ") | limit(6) %}{{ card(post, site.categories) }}{% endfor %}
     </div>
   </div>
 </section>
@@ -210,6 +210,35 @@ eleventyImport:
     </div>
   </div>
 </section>
+
+{#- Nhật ký bác sĩ: chỉ hiện khi đã có ít nhất 1 bài được đăng. Bài mới nhất nổi bật bằng câu trích (ô quote). -#}
+{% set nhatKy = collections.posts | byCategory("Nhật ký bác sĩ") %}
+{% if nhatKy.length %}
+{% set nk = nhatKy[0] %}
+<section class="diary-sec" id="nhat-ky">
+  <div class="wrap diary-home">
+    <div class="diary-intro">
+      <p class="eyebrow">Nhật ký bác sĩ</p>
+      <h2 style="margin-top:.4rem">Những ca bệnh bác sĩ còn nhớ mãi</h2>
+      <p class="desc">Sau những ca bệnh đặc biệt, bác sĩ ghi lại điều mình trăn trở, điều học được và điều chị em nên biết. Mọi chi tiết có thể nhận ra người bệnh đều được giữ kín.</p>
+    </div>
+    <a class="btn ghost diary-all" href="/chuyen-muc/nhat-ky-bac-si/">Đọc nhật ký bác sĩ</a>
+    <div class="diary-list">
+      <article class="diary-card">
+        <blockquote><p>{{ nk.data.quote or nk.data.description }}</p></blockquote>
+        <h3><a href="{{ nk.url }}">{{ nk.data.title }}</a></h3>
+        <p class="diary-by">{{ site.doctorName }} · {{ nk.date | ngay }}</p>
+        <a class="more" href="{{ nk.url }}">Đọc câu chuyện →</a>
+      </article>
+      {% if nhatKy.length > 1 %}
+      <ul class="diary-more">
+        {% for p in nhatKy | limit(4) %}{% if not loop.first %}<li><a href="{{ p.url }}">{{ p.data.title }}</a><span>{{ p.date | ngay }}</span></li>{% endif %}{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <section class="soft" id="video">
   <div class="wrap">
