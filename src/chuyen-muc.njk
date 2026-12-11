@@ -4,6 +4,8 @@ pagination:
   data: site.categories
   size: 1
   alias: cat
+  # Đưa cả 6 trang chuyên mục vào sitemap (mặc định Eleventy chỉ đưa trang đầu tiên)
+  addAllPagesToCollections: true
 permalink: "/chuyen-muc/{{ cat.slug }}/"
 eleventyComputed:
   title: "{{ cat.name }}"
