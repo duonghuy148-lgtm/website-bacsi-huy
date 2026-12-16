@@ -14,9 +14,9 @@ eleventyImport:
       <p class="sym-top-lead">Gõ triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, đi khám sớm hay đi cấp cứu.</p>
     </div>
     <div class="sym-top-box">
-      <form class="sym-search" id="symForm" action="/tra-cuu-trieu-chung-thai-ky/" method="get" role="search" autocomplete="off" data-src="/assets/tra-cuu/data/trieu-chung.json">
+      <form class="sym-search" id="symForm" action="/tra-cuu-trieu-chung-thai-ky/" method="get" role="search" autocomplete="off" data-src="{{ '/assets/tra-cuu/data/trieu-chung.json' | v }}">
         <div class="sym-inp">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input id="symQ" name="q" type="search" placeholder="Ví dụ: ra máu, đau bụng, ngứa…" aria-label="Gõ triệu chứng mẹ đang gặp" role="combobox" aria-expanded="false" aria-controls="symSug" aria-autocomplete="list">
         </div>
         <button class="btn" type="submit">Tra cứu</button>

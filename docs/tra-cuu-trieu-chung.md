@@ -26,9 +26,16 @@ Những chỗ đã sửa so với artifact:
 - Chân trang thêm thông tin bác sĩ, phòng khám, giấy phép hoạt động (lấy từ `src/_data/site.json`).
 - Màu đổi sang xanh ngọc của web, tiêu đề dùng chữ Noto Serif như web; tiêu đề tab có tên bác sĩ.
 - Thẻ meta cho Google (mô tả, canonical, ảnh chia sẻ), trang có trong `sitemap.xml`; bản xem trước có `noindex`.
+- Link CSS, JS và dữ liệu có thêm `?v=<mã>` tự tính khi build (filter `v` và `assetHash` trong `eleventy.config.js`,
+  `data-ver` ở thẻ `<body>`): chép bản mới lên là mã đổi, trình duyệt tự tải bản mới thay vì dùng bản cũ đã lưu.
+  Biểu tượng SVG có sẵn `width`/`height` để không phóng to khi CSS chưa tải.
 
 Liên kết tới công cụ: menu **Công cụ** và chân trang (`src/_includes/base.njk`), ô **Tìm nhanh** và mục
 **Công cụ miễn phí** ở trang chủ (`src/index.njk`), cột bên mỗi bài viết (`src/_includes/post.njk`).
+
+Ô tra cứu ngay đầu trang chủ: khối `sym-top` trong `src/index.njk`, kiểu ở cuối `src/assets/style.css`, gợi ý khi gõ
+ở cuối `src/assets/site.js` (đọc `data/trieu-chung.json`, chọn gợi ý thì mở `#tc-<mã>`). Không khớp triệu chứng nào
+thì mở trang công cụ với `?q=<chữ đã gõ>`, trang công cụ điền sẵn ô tìm (chỗ `website:` trong `tra-cuu.js`).
 
 ## Khi bác sĩ sửa artifact trên Claude
 

@@ -1,10 +1,34 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+
 // Bản xem trước: Cloudflare Pages build một nhánh khác main. Khi đó hiện cả bài nháp và bài hẹn ngày
 // để bác sĩ xem trước; web chính (nhánh main) vẫn ẩn chúng.
 const isPreview = !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main";
 
+// Mã phiên bản (8 ký tự) theo nội dung một file trong src/assets, hoặc mọi file của một thư mục
+// (đường dẫn kết thúc bằng "/"). File đổi thì mã đổi.
+function assetHash(url) {
+  const path = new URL("./src" + String(url).split("?")[0], import.meta.url);
+  const h = createHash("md5");
+  if (path.pathname.endsWith("/")) {
+    for (const f of readdirSync(path, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name).sort()) {
+      h.update(f).update(readFileSync(new URL(f, path)));
+    }
+  } else {
+    h.update(readFileSync(path));
+  }
+  return h.digest("hex").slice(0, 8);
+}
+
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   eleventyConfig.addGlobalData("isPreview", isPreview);
+
+  // Link CSS/JS/dữ liệu dạng /assets/style.css?v=<mã>: sửa file là link đổi, nên trình duyệt và
+  // Cloudflare không dùng lại bản cũ đã lưu. (16/12/2026: trang chủ mới đi với style.css cũ trong
+  // bộ nhớ trình duyệt làm biểu tượng kính lúp phóng to cả màn hình.)
+  eleventyConfig.addFilter("v", (url) => `${url}?v=${assetHash(url)}`);
+  eleventyConfig.addFilter("assetHash", assetHash);
 
   eleventyConfig.addCollection("posts", (api) =>
     api
