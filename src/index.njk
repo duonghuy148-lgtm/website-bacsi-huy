@@ -6,6 +6,37 @@ eleventyImport:
 {% from "card.njk" import card %}
 {% from "qa.njk" import qaItem with context %}
 {% set zaloHref %}{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}#dat-lich{% endif %}{% endset %}
+<section class="sym-top" aria-label="Tra cứu triệu chứng thai kỳ">
+  <div class="wrap">
+    <div class="sym-top-text">
+      <p class="sym-top-eyebrow">Tra cứu triệu chứng thai kỳ · miễn phí</p>
+      <p class="sym-top-title">Mẹ đang thấy điều gì trong người?</p>
+      <p class="sym-top-lead">Gõ triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, đi khám sớm hay đi cấp cứu.</p>
+    </div>
+    <div class="sym-top-box">
+      <form class="sym-search" id="symForm" action="/tra-cuu-trieu-chung-thai-ky/" method="get" role="search" autocomplete="off" data-src="/assets/tra-cuu/data/trieu-chung.json">
+        <div class="sym-inp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="symQ" name="q" type="search" placeholder="Ví dụ: ra máu, đau bụng, ngứa…" aria-label="Gõ triệu chứng mẹ đang gặp" role="combobox" aria-expanded="false" aria-controls="symSug" aria-autocomplete="list">
+        </div>
+        <button class="btn" type="submit">Tra cứu</button>
+        <div class="sym-sug" id="symSug" role="listbox" hidden></div>
+      </form>
+      <div class="sym-top-chips">
+        <span>Hay gặp:</span>
+        <a href="/tra-cuu-trieu-chung-thai-ky/#tc-ra-mau">Ra máu</a>
+        <a href="/tra-cuu-trieu-chung-thai-ky/#tc-dau-bung">Đau bụng</a>
+        <a href="/tra-cuu-trieu-chung-thai-ky/#tc-thai-may">Thai máy ít</a>
+        <a href="/tra-cuu-trieu-chung-thai-ky/#tc-buon-non">Buồn nôn</a>
+        <a href="/tra-cuu-trieu-chung-thai-ky/#tc-dau-dau">Đau đầu</a>
+        <a href="/tra-cuu-trieu-chung-thai-ky/#tc-phu">Phù</a>
+        <a class="warn" href="/tra-cuu-trieu-chung-thai-ky/#nguy-hiem">Dấu hiệu nguy hiểm</a>
+      </div>
+      <p class="sym-top-note">Chỉ để tham khảo, không thay thế khám bác sĩ. Cấp cứu: gọi <a href="tel:115">115</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="hero">
   <div class="wrap">
     <div>
