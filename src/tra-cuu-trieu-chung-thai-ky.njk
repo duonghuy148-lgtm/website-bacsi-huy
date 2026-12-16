@@ -24,12 +24,12 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,600;0,700;1,500&display=swap">
-<link rel="stylesheet" href="/assets/tra-cuu/tra-cuu.css">
+<link rel="stylesheet" href="{{ '/assets/tra-cuu/tra-cuu.css' | v }}">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MedicalWebPage","name":{{ title | dump | safe }},"description":{{ description | dump | safe }},"url":{{ (site.url + page.url) | dump | safe }},"inLanguage":"vi","author":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ site.url | dump | safe }}}}
 </script>
 </head>
-<body data-data="/assets/tra-cuu/data/" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}">
+<body data-data="/assets/tra-cuu/data/" data-ver="{{ '/assets/tra-cuu/data/' | assetHash }}" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}">
 <div class="strip"><div class="wrap"><span><b>Không thay thế khám bác sĩ.</b><span class="opt"> Thông tin chỉ để tham khảo.</span></span><span>Cấp cứu: <a href="tel:115">gọi 115</a></span></div></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Về trang chủ {{ site.doctorName }}">
@@ -57,7 +57,7 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
       <div class="sc">
         <form class="sbox" data-search autocomplete="off">
           <div class="srow">
-            <div class="inp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <div class="inp"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               <input id="q-home" type="search" placeholder="Ví dụ: ra máu, đau bụng, ngứa…" aria-label="Tìm triệu chứng hoặc kiến thức" role="combobox" aria-expanded="false" aria-controls="sug-home" aria-autocomplete="list"></div>
             <button class="btn pri" type="submit">Bắt đầu hỏi kiểm tra</button>
           </div>
@@ -78,7 +78,7 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
   </div></div>
 
   <div class="danger band"><div class="wrap">
-    <div class="sec-h"><h2>Đi cấp cứu ngay hoặc gọi 115 khi có</h2><a class="call115" href="tel:115"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi 115</a></div>
+    <div class="sec-h"><h2>Đi cấp cứu ngay hoặc gọi 115 khi có</h2><a class="call115" href="tel:115"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi 115</a></div>
     <ul class="dgrid">
       <li><a href="#tc-ra-mau"><span><b>Ra máu hoặc ra nước âm đạo</b><span>nhiều hơn vài vệt, hoặc rỉ nước liên tục</span></span></a></li>
       <li><a href="#tc-dau-bung"><span><b>Đau bụng dữ dội, không hết</b><span>hoặc bụng cứng, đau liên tục</span></span></a></li>
@@ -124,7 +124,7 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
   <div class="toolbar">
     <a class="btn sm" href="#tra-cuu">← Trang tra cứu</a>
     <form class="sbox" data-search autocomplete="off">
-      <div class="srow"><div class="inp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div class="srow"><div class="inp"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="q-tc" type="search" placeholder="Tìm triệu chứng khác…" aria-label="Tìm triệu chứng khác" role="combobox" aria-expanded="false" aria-controls="sug-tc" aria-autocomplete="list"></div></div>
       <div class="sug" id="sug-tc" role="listbox" hidden></div>
     </form>
@@ -261,6 +261,6 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
 </dialog>
 
 
-<script src="/assets/tra-cuu/tra-cuu.js"></script>
+<script src="{{ '/assets/tra-cuu/tra-cuu.js' | v }}"></script>
 </body>
 </html>

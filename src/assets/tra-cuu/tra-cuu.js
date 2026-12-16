@@ -510,7 +510,8 @@ renderRing();
 onGA();
 route(true);
 const files = ['trieu-chung', 'tuan-thai', 'thu-vien', 'nhom-thu-vien', 'nguon', 'giai-doan'];
-Promise.all(files.map(f => fetch(DATA_DIR + f + '.json').then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+/* website: thêm ?v=<mã dữ liệu> (body data-ver) để trình duyệt tải dữ liệu mới mỗi khi web cập nhật */
+Promise.all(files.map(f => fetch(DATA_DIR + f + '.json' + (LH.ver ? '?v=' + LH.ver : '')).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
   .then(([tc, tuan, tv, nhom, nguon, gd]) => {
     Object.assign(D, { tc, tuan, tv, nhom, nguon, gd });
     byId = Object.fromEntries(tc.map(t => [t.id, t]));
