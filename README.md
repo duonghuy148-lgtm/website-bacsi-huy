@@ -37,6 +37,10 @@ Trang `/hoi-dap/` và khối "Đặt câu hỏi cho bác sĩ" trên trang chủ.
 
 Form chạy theo cách Zalo cho tới khi có link nhận câu hỏi. Muốn câu hỏi về Gmail và Google Sheet: xem [docs/hoi-dap-google-sheets.md](docs/hoi-dap-google-sheets.md).
 
+## Công cụ Tra cứu triệu chứng thai kỳ
+
+Trang `/tra-cuu-trieu-chung-thai-ky/`, lấy từ phần mềm bác sĩ làm trên Claude. Có trên menu **Công cụ**, trang chủ, chân trang và cột bên bài viết. Cách cập nhật khi bác sĩ sửa phần mềm: xem [docs/tra-cuu-trieu-chung.md](docs/tra-cuu-trieu-chung.md).
+
 ## Lưu ý nội dung y tế
 
 - Không cam kết, không hứa hẹn hiệu quả điều trị; không dùng hình ảnh "trước – sau".
