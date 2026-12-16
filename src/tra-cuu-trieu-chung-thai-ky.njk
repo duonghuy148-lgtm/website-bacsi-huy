@@ -1,0 +1,266 @@
+---
+# Công cụ "Tra cứu triệu chứng thai kỳ" của bác sĩ (từ artifact Claude cùng tên).
+# CSS, JS và dữ liệu ở src/assets/tra-cuu/. Cách cập nhật: docs/tra-cuu-trieu-chung.md
+permalink: /tra-cuu-trieu-chung-thai-ky/
+title: Tra cứu triệu chứng thai kỳ
+description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, đi khám sớm hay đi cấp cứu. Kèm dấu hiệu nguy hiểm, thông tin từng tuần thai.
+---
+{% set zaloHref %}{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}{% endset -%}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | {{ site.doctorName }}</title>
+<meta name="description" content="{{ description }}">
+<meta name="theme-color" content="#0d5f54">
+<link rel="canonical" href="{{ site.url }}{{ page.url }}">
+{% if isPreview %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<meta property="og:title" content="{{ title }} | {{ site.doctorName }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ site.url }}{{ page.url }}">
+<meta property="og:image" content="{{ site.url }}/assets/images/bac-si-chan-dung.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,600;0,700;1,500&display=swap">
+<link rel="stylesheet" href="/assets/tra-cuu/tra-cuu.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MedicalWebPage","name":{{ title | dump | safe }},"description":{{ description | dump | safe }},"url":{{ (site.url + page.url) | dump | safe }},"inLanguage":"vi","author":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ site.url | dump | safe }}}}
+</script>
+</head>
+<body data-data="/assets/tra-cuu/data/" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}">
+<div class="strip"><div class="wrap"><span><b>Không thay thế khám bác sĩ.</b><span class="opt"> Thông tin chỉ để tham khảo.</span></span><span>Cấp cứu: <a href="tel:115">gọi 115</a></span></div></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Về trang chủ {{ site.doctorName }}">
+    <span class="mark" aria-hidden="true">MH</span>
+    <span><b>{{ site.doctorName }}</b><small>Tra cứu triệu chứng thai kỳ</small></span>
+  </a>
+  <nav class="tabs" aria-label="Mục chính">
+    <a href="#tra-cuu" data-v="home">Tra cứu</a>
+    <a href="#nguy-hiem" data-v="nguy" class="warn"><span class="l">Dấu hiệu nguy hiểm</span><span class="s">Nguy hiểm</span></a>
+    <a href="#tuan" data-v="tuan">Theo tuần</a>
+    <a href="#thu-vien" data-v="tv">Thư viện</a>
+    <a href="#nguon" data-v="nguon">Nguồn</a>
+  </nav>
+  <button class="btn ghost sm night-btn" id="nightBtn" type="button" aria-label="Đổi chế độ ngày/đêm"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span id="nightLbl">Đêm</span></button>
+</div></header>
+
+<main>
+<!-- TRANG CHỦ -->
+<section id="v-home" class="view">
+  <div class="hero band"><div class="wrap grid">
+    <div>
+      <nav class="crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">›</span><span>Tra cứu triệu chứng thai kỳ</span></nav>
+      <h1>Mẹ đang thấy điều gì trong người?</h1>
+      <p class="lead">Gõ triệu chứng hoặc chọn nhanh bên dưới. Trả lời vài câu Có/Không để biết nên theo dõi tại nhà, đi khám sớm hay đi cấp cứu.</p>
+      <div class="sc">
+        <form class="sbox" data-search autocomplete="off">
+          <div class="srow">
+            <div class="inp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="q-home" type="search" placeholder="Ví dụ: ra máu, đau bụng, ngứa…" aria-label="Tìm triệu chứng hoặc kiến thức" role="combobox" aria-expanded="false" aria-controls="sug-home" aria-autocomplete="list"></div>
+            <button class="btn pri" type="submit">Bắt đầu hỏi kiểm tra</button>
+          </div>
+          <div class="sug" id="sug-home" role="listbox" hidden></div>
+        </form>
+        <div class="garow">
+          <label for="ga-home">Tuổi thai</label>
+          <input id="ga-home" class="ga-in" type="text" inputmode="text" placeholder="vd. 20+3" aria-describedby="gi-home">
+          <span class="gi" id="gi-home">tuần + ngày</span>
+          <button class="linkbtn" type="button" data-open-ga>Tính theo ngày kinh hoặc ngày dự sinh</button>
+        </div>
+        <hr>
+        <p class="hint">Hay gặp:</p>
+        <div class="chips" id="quick"><span class="load">Đang tải dữ liệu…</span></div>
+      </div>
+    </div>
+    <aside class="ring" id="ring" aria-live="polite"></aside>
+  </div></div>
+
+  <div class="danger band"><div class="wrap">
+    <div class="sec-h"><h2>Đi cấp cứu ngay hoặc gọi 115 khi có</h2><a class="call115" href="tel:115"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi 115</a></div>
+    <ul class="dgrid">
+      <li><a href="#tc-ra-mau"><span><b>Ra máu hoặc ra nước âm đạo</b><span>nhiều hơn vài vệt, hoặc rỉ nước liên tục</span></span></a></li>
+      <li><a href="#tc-dau-bung"><span><b>Đau bụng dữ dội, không hết</b><span>hoặc bụng cứng, đau liên tục</span></span></a></li>
+      <li><a href="#tc-thai-may"><span><b>Thai máy ít đi hoặc không thấy</b><span>đi ngay, không đợi đến hôm sau</span></span></a></li>
+      <li><a href="#tc-dau-dau"><span><b>Đau đầu dữ dội, nhìn mờ</b><span>thấy chớp sáng, đốm mù</span></span></a></li>
+      <li><a href="#tc-phu"><span><b>Phù đột ngột mặt, tay</b><span>nhất là từ tuần 20</span></span></a></li>
+      <li><a href="#tc-co-giat"><span><b>Co giật, ngất</b><span>gọi 115, đặt nằm nghiêng</span></span></a></li>
+      <li><a href="#tc-kho-tho"><span><b>Khó thở, đau ngực</b><span>tim đập nhanh, khó nằm</span></span></a></li>
+      <li><a href="#tc-sot"><span><b>Sốt từ 38°C</b><span>nhất là kèm đau bụng, ớn lạnh</span></span></a></li>
+    </ul>
+    <a class="btn" href="#nguy-hiem">Xem đủ 15 dấu hiệu và cách chuẩn bị khi đến viện</a>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="sec-h"><h2>Tra cứu theo vùng cơ thể</h2><p class="mut small"><span class="dot" style="display:inline-block"></span> thường gặp &nbsp; <span class="dot l2" style="display:inline-block"></span> thường cần khám &nbsp; <span class="dot l3" style="display:inline-block"></span> cấp cứu</p></div>
+    <div class="ggrid" id="groups"></div>
+  </div></div>
+
+  <div class="band bs-band"><div class="wrap">
+    <div class="bs-card">
+      <div>
+        <div class="bs-who"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }} · {{ site.department }}, {{ site.hospital }}</small></span></div>
+        <h2>Tra cứu xong vẫn còn lo lắng?</h2>
+        <p>Nhắn Zalo để bác sĩ tư vấn miễn phí, hoặc đăng ký khám để bác sĩ trực tiếp thăm khám.</p>
+      </div>
+      <div class="bs-acts">
+        <a class="btn zalo" href="{{ zaloHref }}" target="_blank" rel="noopener">Nhắn Zalo tư vấn miễn phí</a>
+        <a class="btn pri" href="/#dat-lich">Đăng ký khám</a>
+        <a class="btn" href="/hoi-dap/">Đặt câu hỏi cho bác sĩ</a>
+      </div>
+      <p class="bs-note"><b>Khi có dấu hiệu nguy hiểm,</b> đừng chờ bác sĩ trả lời tin nhắn: gọi 115 hoặc đến bệnh viện gần nhất ngay.</p>
+    </div>
+  </div></div>
+
+  <div class="band alt"><div class="wrap">
+    <div class="sec-h"><h2>Các mốc khám thai quan trọng</h2><a href="#bai-lich-kham">Xem giải thích từng mốc</a></div>
+    <div class="tl" id="tl-home"></div>
+  </div></div>
+</section>
+
+<!-- TRIỆU CHỨNG -->
+<section id="v-tc" class="view" hidden><div class="band"><div class="wrap">
+  <div class="toolbar">
+    <a class="btn sm" href="#tra-cuu">← Trang tra cứu</a>
+    <form class="sbox" data-search autocomplete="off">
+      <div class="srow"><div class="inp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q-tc" type="search" placeholder="Tìm triệu chứng khác…" aria-label="Tìm triệu chứng khác" role="combobox" aria-expanded="false" aria-controls="sug-tc" aria-autocomplete="list"></div></div>
+      <div class="sug" id="sug-tc" role="listbox" hidden></div>
+    </form>
+    <div class="garow"><label for="ga-tc">Tuổi thai</label><input id="ga-tc" class="ga-in" type="text" placeholder="vd. 20+3"><button class="linkbtn" type="button" data-open-ga>Tính theo ngày</button></div>
+  </div>
+  <div id="tc-body"></div>
+</div></div><div class="tcbar" id="tcbar" hidden aria-hidden="true"></div></section>
+
+<!-- NGUY HIỂM -->
+<section id="v-nguy" class="view" hidden><div class="band"><div class="wrap">
+  <h1>Dấu hiệu nguy hiểm khi mang thai</h1>
+  <p class="lead" style="max-width:70ch">Nếu có một trong các dấu hiệu dưới đây, hãy đến ngay khoa cấp cứu hoặc khoa sản của bệnh viện gần nhất, hoặc gọi 115. Đừng chờ đến lần khám tiếp theo.</p>
+  <div class="two">
+    <div>
+      <h2>Trong thai kỳ</h2>
+      <ul class="dlist">
+        <li><b>Ra máu âm đạo</b>Nhiều hơn vài vệt, hoặc bất kỳ lượng nào từ tuần 20. <a href="#tc-ra-mau">Kiểm tra</a></li>
+        <li><b>Ra nước âm đạo</b>Chảy ồ ạt hoặc rỉ liên tục, nhất là nước xanh, nâu, có mùi. <a href="#tc-ra-nuoc">Kiểm tra</a></li>
+        <li><b>Đau bụng dữ dội hoặc không hết</b>Bụng cứng, đau liên tục, đau một bên kèm choáng. <a href="#tc-dau-bung">Kiểm tra</a></li>
+        <li><b>Thai máy ít đi, yếu đi hoặc không thấy</b>Đi ngay, không đợi đến hôm sau. <a href="#tc-thai-may">Kiểm tra</a></li>
+        <li><b>Đau đầu dữ dội hoặc không hết</b>Nhất là kèm nhìn mờ, chớp sáng, phù. <a href="#tc-dau-dau">Kiểm tra</a></li>
+        <li><b>Nhìn mờ, chớp sáng, đốm mù, nhìn đôi</b><a href="#tc-nhin-mo">Kiểm tra</a></li>
+        <li><b>Phù đột ngột ở mặt, bàn tay</b><a href="#tc-phu">Kiểm tra</a></li>
+        <li><b>Co giật hoặc ngất</b>Gọi 115, đặt người bệnh nằm nghiêng. <a href="#tc-co-giat">Xem cách xử trí</a></li>
+        <li><b>Khó thở, đau ngực, tim đập nhanh</b>Khó thở khi nằm, môi tím. <a href="#tc-kho-tho">Kiểm tra</a></li>
+        <li><b>Sốt từ 38°C</b>Nhất là kèm đau bụng, ớn lạnh, dịch âm đạo hôi. <a href="#tc-sot">Kiểm tra</a></li>
+        <li><b>Sưng, đỏ, đau một bên chân hoặc tay</b><a href="#tc-dau-chan">Kiểm tra</a></li>
+        <li><b>Nôn nhiều, không giữ được nước uống</b>Tiểu rất ít, choáng. <a href="#tc-buon-non">Kiểm tra</a></li>
+        <li><b>Gò bụng đều đặn trước 37 tuần</b>Từ 6 cơn trong 1 giờ, kèm đau lưng, tức nặng vùng chậu. <a href="#tc-go-bung">Kiểm tra</a></li>
+        <li><b>Té ngã, va đập vào bụng, tai nạn</b>Kể cả khi thấy bình thường. <a href="#tc-nga">Kiểm tra</a></li>
+        <li><b>Có ý nghĩ làm hại bản thân hoặc em bé</b>Hoặc mệt kiệt sức bất thường. Đừng ở một mình. <a href="#tc-tam-trang">Xem hỗ trợ</a></li>
+      </ul>
+      <h2 style="margin-top:28px">Sau sinh, trong năm đầu</h2>
+      <ul class="dlist">
+        <li><b>Chảy máu nhiều</b>Thấm ướt một băng vệ sinh trong khoảng 1 giờ, ra cục máu lớn.</li>
+        <li><b>Sản dịch hôi, sốt từ 38°C</b></li>
+        <li><b>Đau đầu không hết, nhìn mờ, khó thở, đau ngực</b>Tiền sản giật vẫn có thể xảy ra sau sinh.</li>
+        <li><b>Sưng đau một bên chân, buồn bã nặng, ý nghĩ làm hại bản thân hoặc em bé</b></li>
+      </ul>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h2>Số cần nhớ</h2>
+        <div class="callrow"><a class="big115" href="tel:115">115</a><span>Cấp cứu y tế</span></div>
+        <div class="callrow" style="margin-top:8px"><a class="big115" style="font-size:28px" href="tel:113">113</a><span>Công an, khi bị bạo lực hoặc nguy hiểm</span></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <label for="sdt">Số điện thoại nơi bạn khám thai</label>
+        <p class="mut small" style="margin:4px 0 8px">Lưu trên máy này để hiện ra khi bạn cần gọi.</p>
+        <div class="phone"><input id="sdt" type="tel" inputmode="tel" placeholder="Nhập số của bác sĩ hoặc bệnh viện"><button class="btn pri" type="button" id="sdtSave">Lưu</button></div>
+        <p class="mut small" id="sdtMsg" style="margin:6px 0 0"></p>
+      </div>
+      <div class="card">
+        <h2>Khi đến viện</h2>
+        <ul>
+          <li>Nói rõ bạn đang mang thai bao nhiêu tuần, hoặc mới sinh trong vòng 1 năm.</li>
+          <li>Mang theo sổ khám thai, kết quả siêu âm, xét nghiệm, thuốc đang dùng.</li>
+          <li>Không tự lái xe khi đau nhiều, chảy máu hay choáng; nhờ người đưa đi.</li>
+          <li>Kể rõ triệu chứng bắt đầu lúc nào, nặng lên ra sao.</li>
+        </ul>
+        <p class="srcs" style="margin-top:12px"><a href="#nguon-cdcHH">CDC Hear Her</a><a href="#nguon-whoPCPNC">WHO</a><a href="#nguon-nhsHelp">NHS</a></p>
+      </div>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- THEO TUẦN -->
+<section id="v-tuan" class="view" hidden><div class="band"><div class="wrap">
+  <div class="sec-h"><h1 id="w-title">Theo tuần thai</h1><span class="mut" id="w-sub"></span></div>
+  <div class="wsel">
+    <button class="btn sm" type="button" id="wPrev" aria-label="Tuần trước">‹</button>
+    <div class="wscroll" id="wscroll" role="list" aria-label="Chọn tuần thai"></div>
+    <button class="btn sm" type="button" id="wNext" aria-label="Tuần sau">›</button>
+  </div>
+  <div id="w-body"></div>
+  <div class="blk"><div class="sec-h"><h2>Mốc khám, xét nghiệm và tiêm phòng</h2><a href="#bai-lich-kham">Giải thích</a></div><div class="tl" id="tl-week"></div></div>
+</div></div></section>
+
+<!-- THƯ VIỆN -->
+<section id="v-tv" class="view" hidden><div class="band"><div class="wrap">
+  <h1>Thư viện kiến thức</h1>
+  <p class="lead mut" style="max-width:70ch">Bài viết ngắn, dễ hiểu, theo hướng dẫn của Bộ Y tế, WHO và các hiệp hội sản khoa. Có công cụ đếm cử động thai, tính tăng cân và quiz Đúng/Sai.</p>
+  <div class="lfil"><input id="tvq" type="search" placeholder="Lọc bài theo từ khóa, vd. vắc xin, cà phê, ngủ…" aria-label="Lọc bài viết"><div class="chips" id="tvcat"></div></div>
+  <div class="lgrid" id="tvgrid"></div>
+</div></div></section>
+
+<!-- BÀI VIẾT -->
+<section id="v-bai" class="view" hidden><div class="band"><div class="wrap"><div class="art" id="bai-body"></div></div></div></section>
+
+<!-- NGUỒN -->
+<section id="v-nguon" class="view" hidden><div class="band"><div class="wrap">
+  <h1>Nguồn tham khảo</h1>
+  <p class="lead" style="max-width:75ch">Nội dung được tổng hợp và viết lại bằng ngôn ngữ dễ hiểu từ hướng dẫn của Bộ Y tế Việt Nam, Tổ chức Y tế Thế giới và các cơ quan, hiệp hội sản khoa uy tín. Mỗi triệu chứng, bài viết và tuần thai đều ghi nguồn bên dưới. Khi hướng dẫn trong nước và quốc tế khác nhau, trang ghi rõ cả hai.</p>
+  <p class="mut small">Phiên bản tháng 12/2026. Cân nặng thai theo tuần: bách phân vị 50 (Hadlock 1991); chiều dài đầu–mông tuần 6–13 tính theo công thức Robinson (1975). Các con số chỉ là trung bình tham khảo.</p>
+  <div id="src-body"></div>
+</div></div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Lưu ý quan trọng.</b> Trang này cung cấp thông tin tham khảo cho phụ nữ mang thai, không thay thế việc khám, chẩn đoán và điều trị của bác sĩ. Kết quả kiểm tra chỉ là gợi ý mức độ cần đi khám, không phải chẩn đoán. Khi lo lắng, hãy đi khám. Khi có dấu hiệu nguy hiểm, gọi <a href="tel:115">115</a> hoặc đến bệnh viện gần nhất.</p>
+  <p>Dữ liệu bạn nhập (tuổi thai, số điện thoại, bộ đếm) chỉ lưu trên trình duyệt của máy này.</p>
+  <div class="ft-doc">
+    <div>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }}</small></span></a>
+      <p>{{ site.department }}, {{ site.hospital }}. Theo dõi thai kỳ, tư vấn phẫu thuật phụ khoa, tư vấn online miễn phí.</p>
+    </div>
+    <div><h3>Liên kết nhanh</h3><ul><li><a href="/">Trang chủ</a></li><li><a href="/#dat-lich">Đăng ký khám</a></li><li><a href="/hoi-dap/">Đặt câu hỏi cho bác sĩ</a></li><li><a href="/bai-viet/">Bài viết của bác sĩ</a></li></ul></div>
+    <div><h3>Liên hệ</h3><ul><li>{{ site.clinicName }}</li><li>{{ site.clinicAddress }}</li><li>Hotline/Zalo: <a href="tel:{{ site.phone | replace(' ', '') }}">{{ site.phone }}</a></li>{% if site.facebook %}<li><a href="{{ site.facebook }}" target="_blank" rel="noopener">Facebook bác sĩ</a></li>{% endif %}</ul></div>
+  </div>
+  {% if site.clinicLicense and site.clinicLicense.indexOf('[') == -1 %}<p class="ft-legal">Giấy phép hoạt động phòng khám: {{ site.clinicLicense }}</p>{% endif %}
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgT" style="margin:0">Tính tuổi thai</h2>
+    <div class="seg" role="radiogroup" aria-label="Cách tính">
+      <label><input type="radio" name="m" value="lmp" checked> Ngày đầu kỳ kinh cuối</label>
+      <label><input type="radio" name="m" value="edd"> Ngày dự sinh</label>
+      <label><input type="radio" name="m" value="us"> Theo siêu âm</label>
+    </div>
+    <label id="dl1" for="d1">Ngày đầu tiên của kỳ kinh cuối</label>
+    <input id="d1" type="date">
+    <div id="usx" hidden class="fgrid">
+      <label>Tuổi thai lúc siêu âm (tuần)<input id="usw" type="number" min="4" max="42" inputmode="numeric"></label>
+      <label>và ngày<input id="usd" type="number" min="0" max="6" value="0" inputmode="numeric"></label>
+    </div>
+    <p class="dprev" id="dprev" aria-live="polite"></p>
+    <p class="mut small" style="margin:0">Nếu đã siêu âm 3 tháng đầu, hãy dùng ngày dự sinh theo siêu âm mà bác sĩ ghi trong sổ.</p>
+    <div class="srow" style="justify-content:flex-end">
+      <button class="btn ghost" value="clear" type="submit" id="dClear">Xóa tuổi thai</button>
+      <button class="btn" value="cancel" type="submit">Đóng</button>
+      <button class="btn pri" value="ok" type="submit" id="dOk">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+
+<script src="/assets/tra-cuu/tra-cuu.js"></script>
+</body>
+</html>

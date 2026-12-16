@@ -1,0 +1,526 @@
+/* Công cụ Tra cứu triệu chứng thai kỳ của BS. Dương Mạnh Huy.
+   Mã gốc lấy từ artifact Claude "Tra cứu triệu chứng thai kỳ". Các chỗ sửa cho website
+   có ghi chú "website:" (xem docs/tra-cuu-trieu-chung.md). */
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9+]+/g, ' ').trim();
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+};
+const fmt = n => Number(n).toLocaleString('vi-VN');
+/* website: thư mục dữ liệu và liên hệ bác sĩ lấy từ <body data-...> của trang; TT = tiêu đề gốc của trang */
+const LH = document.body.dataset;
+const DATA_DIR = LH.data || 'data/';
+const TT = document.title || 'Tra cứu triệu chứng thai kỳ';
+const bsLinks = () => (LH.zalo ? '<a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>' : '') + (LH.datLich ? '<a href="' + esc(LH.datLich) + '">Đăng ký khám</a>' : '');
+const D = { tc: [], tuan: [], tv: [], nhom: [], nguon: [], gd: [] };
+let byId = {}, srcById = {}, srcNum = {}, tvById = {}, weekBy = {};
+let ready = false;
+const answers = (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.answers) || {};
+const LV = {
+  1: { s: 'Thường gặp', t: 'Thường gặp – có thể theo dõi tại nhà', a: 'Thử các cách chăm sóc bên dưới và kể với bác sĩ ở lần khám thai tới. Nếu xuất hiện thêm dấu hiệu trong danh sách câu hỏi, hãy đi khám.' },
+  2: { s: 'Thường cần khám', t: 'Nên đi khám sớm – trong hôm nay hoặc trong 24 giờ', a: 'Gọi bác sĩ hoặc nơi bạn khám thai để được khám sớm. Không tự dùng thuốc. Nếu triệu chứng nặng lên, hãy đi cấp cứu.' },
+  3: { s: 'Cấp cứu', t: 'Đi cấp cứu ngay', a: 'Đến ngay khoa cấp cứu hoặc khoa sản của bệnh viện gần nhất, hoặc gọi 115. Nhờ người đưa đi, không tự lái xe. Mang theo sổ khám thai và nói rõ bạn đang mang thai bao nhiêu tuần.' }
+};
+const NHOM_TC = [
+  ['am-dao', 'Ra máu, ra nước, khí hư'], ['bung', 'Bụng và vùng chậu'], ['thai', 'Thai máy, cơn gò, chuyển dạ'],
+  ['dau', 'Đầu, mắt, thần kinh'], ['tim', 'Tim, phổi, huyết áp, phù'], ['tieu-hoa', 'Tiêu hóa, răng miệng'],
+  ['tieu', 'Tiểu tiện'], ['da', 'Da, vú'], ['toan-than', 'Toàn thân, giấc ngủ, cảm xúc'], ['khac', 'Tai nạn, va chạm']
+];
+const QUICK = ['ra-mau', 'dau-bung', 'thai-may', 'go-bung', 'ra-nuoc', 'dau-dau', 'phu', 'buon-non', 'ngua', 'sot', 'kho-tho', 'dau-lung', 'tieu-buot', 'khi-hu', 'tao-bon', 'o-nong', 'chuot-rut', 'chong-mat'];
+const TRI = ['', '3 tháng đầu', '3 tháng giữa', '3 tháng cuối'];
+const MOC = [
+  { t: 'Khám thai lần đầu', n: 'WHO: trước 12 tuần', a: 5, b: 12, s: 'who16' },
+  { t: 'Sàng lọc thalassemia', n: 'trước 14 tuần', a: 6, b: 14, s: 'byt1807' },
+  { t: 'NIPT (nếu chọn)', n: 'từ 10 tuần', a: 10, b: 14, s: 'byt1807', soft: 1 },
+  { t: 'Siêu âm độ mờ da gáy, double test', n: '11 tuần – 13 tuần 6 ngày', a: 11, b: 14, s: 'byt1807' },
+  { t: 'Triple test (nếu chưa sàng lọc quý 1)', n: '15–22 tuần, tốt nhất 16–18', a: 15, b: 22, s: 'byt1807', soft: 1 },
+  { t: 'Siêu âm hình thái', n: '18–22 tuần', a: 18, b: 22, s: 'isuog' },
+  { t: 'Nghiệm pháp glucose 75 g', n: '24–28 tuần, mọi thai phụ', a: 24, b: 28, s: 'byt1470' },
+  { t: 'Vắc xin RSV cho mẹ', n: 'Việt Nam: 24–36 tuần', a: 24, b: 36, s: 'tamanhRSV', soft: 1 },
+  { t: 'Vắc xin ho gà (Tdap)', n: '27–36 tuần, mỗi lần mang thai', a: 27, b: 36, s: 'cdcVax' },
+  { t: 'Siêu âm 3 tháng cuối', n: 'tăng trưởng, nước ối, bánh nhau', a: 28, b: 37, s: 'byt1807', soft: 1 },
+  { t: 'Ngủ nghiêng khi bắt đầu giấc ngủ', n: 'từ 28 tuần', a: 28, b: 42, s: 'nhsSB', soft: 1 },
+  { t: 'Xét nghiệm liên cầu nhóm B', n: '36 tuần – 37 tuần 6 ngày', a: 36, b: 38, s: 'acogGBS' },
+  { t: 'Bàn về khởi phát chuyển dạ', n: 'từ 41 tuần', a: 41, b: 42, s: 'nice207' }
+];
+const WHO8 = [12, 20, 26, 30, 34, 36, 38, 40];
+
+/* ---------- tuổi thai ---------- */
+const DAY = 864e5;
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const parseYMD = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dmy = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diff = (a, b) => Math.round((b - a) / DAY);
+function ga() {
+  const e = parseYMD(store.get('tk-edd'));
+  if (!e) return null;
+  const days = 280 - diff(today(), e);
+  if (days < 14 || days > 44 * 7) return { bad: true, edd: e, days };
+  return { w: Math.floor(days / 7), d: days % 7, days, edd: e };
+}
+const okGA = g => g && !g.bad;
+const tri = w => (w < 14 ? 1 : w < 28 ? 2 : 3);
+function parseGAText(s) {
+  const n = (String(s).match(/\d+/g) || []).map(Number);
+  if (!n.length) return null;
+  const w = n[0], d = n.length > 1 ? n[1] : 0;
+  if (w < 2 || w > 44 || d > 6) return null;
+  return w * 7 + d;
+}
+function setEDD(e) { store.set('tk-edd', e ? ymd(e) : null); onGA(); }
+function onGA() {
+  const g = ga();
+  $$('.ga-in').forEach(i => { if (document.activeElement !== i) i.value = okGA(g) ? g.w + '+' + g.d : ''; });
+  const gi = $('#gi-home');
+  if (gi) gi.textContent = okGA(g) ? TRI[tri(g.w)] + ' · dự sinh ' + dmy(g.edd) : (g && g.bad ? 'Ngày dự sinh đã lưu không còn phù hợp, hãy nhập lại' : 'tuần + ngày');
+  renderRing();
+  if (ready) { renderTimeline($('#tl-home')); route(true); }
+}
+$$('.ga-in').forEach(i => {
+  const apply = () => {
+    const v = i.value.trim();
+    if (!v) { setEDD(null); return; }
+    const days = parseGAText(v);
+    if (days == null) { i.setCustomValidity('Nhập dạng tuần+ngày, ví dụ 20+3'); i.reportValidity(); return; }
+    i.setCustomValidity('');
+    setEDD(addDays(today(), 280 - days));
+  };
+  i.addEventListener('change', apply);
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); i.blur(); } });
+});
+
+/* ---------- hộp thoại tính tuổi thai ---------- */
+const dlg = $('#dlg');
+function dlgMode() { return ($('input[name=m]:checked', dlg) || {}).value || 'lmp'; }
+function dlgCalc() {
+  const m = dlgMode(), d = parseYMD($('#d1').value);
+  if (!d) return null;
+  if (m === 'lmp') return addDays(d, 280);
+  if (m === 'edd') return d;
+  const w = parseInt($('#usw').value, 10), dd = parseInt($('#usd').value || '0', 10);
+  if (!(w >= 4 && w <= 42) || !(dd >= 0 && dd <= 6)) return null;
+  return addDays(d, 280 - (w * 7 + dd));
+}
+function dlgPreview() {
+  const m = dlgMode();
+  $('#dl1').textContent = m === 'lmp' ? 'Ngày đầu tiên của kỳ kinh cuối' : m === 'edd' ? 'Ngày dự sinh' : 'Ngày siêu âm';
+  $('#usx').hidden = m !== 'us';
+  const e = dlgCalc(), p = $('#dprev');
+  if (!e) { p.textContent = ''; return; }
+  const days = 280 - diff(today(), e);
+  p.textContent = days < 0 ? 'Ngày này ở tương lai, hãy kiểm tra lại.' : days > 44 * 7 ? 'Đã quá 44 tuần, hãy kiểm tra lại ngày.' : 'Hôm nay: ' + Math.floor(days / 7) + ' tuần ' + (days % 7) + ' ngày · dự sinh ' + dmy(e);
+}
+dlg.addEventListener('input', dlgPreview);
+dlg.addEventListener('close', () => {
+  if (dlg.returnValue === 'ok') { const e = dlgCalc(); if (e) { const days = 280 - diff(today(), e); if (days >= 0 && days <= 44 * 7) setEDD(e); } }
+  else if (dlg.returnValue === 'clear') setEDD(null);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-open-ga]');
+  if (!b) return;
+  const g = ga();
+  if (g) { $$('input[name=m]', dlg).forEach(r => { r.checked = r.value === 'edd'; }); $('#d1').value = ymd(g.edd); }
+  dlgPreview();
+  try { dlg.showModal(); } catch (err) { dlg.setAttribute('open', ''); }
+});
+
+/* ---------- vòng tuần thai ---------- */
+function sizeText(w) {
+  const t = weekBy[w];
+  if (!t) return '';
+  if (t.crl) return 'Dài khoảng ' + (t.crl[0] / 10).toLocaleString('vi-VN') + '–' + (t.crl[1] / 10).toLocaleString('vi-VN') + ' cm (đầu–mông)';
+  if (t.g) return 'Nặng khoảng ' + fmt(t.g) + ' g';
+  if (w < 6) return 'Còn rất nhỏ, mới bắt đầu thấy trên siêu âm';
+  return 'Đã đủ tháng';
+}
+function renderRing() {
+  const el = $('#ring');
+  if (!el) return;
+  const g = ga(), ok = okGA(g), cur = ok ? Math.min(g.w, 39) : -1;
+  const cx = 120, cy = 120, r = 96;
+  const col = k => (k < 14 ? '#bfe6dd' : k < 28 ? '#7fd0c0' : '#46b9a3'); /* website: màu xanh ngọc của web */
+  let p = '';
+  for (let k = 0; k < 40; k++) {
+    const a0 = (-90 + k * 9 + 0.8) * Math.PI / 180, a1 = (-90 + (k + 1) * 9 - 0.8) * Math.PI / 180;
+    const x0 = (cx + r * Math.cos(a0)).toFixed(2), y0 = (cy + r * Math.sin(a0)).toFixed(2), x1 = (cx + r * Math.cos(a1)).toFixed(2), y1 = (cy + r * Math.sin(a1)).toFixed(2);
+    const st = k === cur ? '#ffffff' : k < cur ? col(k) : 'rgba(255,255,255,.17)';
+    p += '<path d="M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 0 1 ' + x1 + ' ' + y1 + '" stroke="' + st + '" stroke-width="' + (k === cur ? 24 : 18) + '" fill="none"/>';
+  }
+  const lab = (k, txt) => { const a = (-90 + k * 9) * Math.PI / 180, rr = r - 26; return '<text x="' + (cx + rr * Math.cos(a)).toFixed(1) + '" y="' + (cy + rr * Math.sin(a) + 3.5).toFixed(1) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.7)">' + txt + '</text>'; };
+  const center = ok
+    ? '<text x="120" y="100" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.8)">Tuổi thai</text><text x="120" y="136" text-anchor="middle" font-size="40" font-weight="700" fill="#fff">' + g.w + '+' + g.d + '</text><text x="120" y="158" text-anchor="middle" font-size="13" fill="rgba(255,255,255,.8)">' + TRI[tri(g.w)] + '</text>'
+    : '<text x="120" y="112" text-anchor="middle" font-size="15" fill="rgba(255,255,255,.85)">Bạn đang ở</text><text x="120" y="134" text-anchor="middle" font-size="15" fill="rgba(255,255,255,.85)">tuần thứ mấy?</text>';
+  const svg = '<svg viewBox="0 0 240 240" role="img" aria-label="' + (ok ? 'Vòng 40 tuần thai, hiện ở tuần ' + g.w : 'Vòng 40 tuần thai') + '">' + p + lab(7, 'Quý 1') + lab(21, 'Quý 2') + lab(34, 'Quý 3') + center + '</svg>';
+  if (ok) {
+    const left = diff(today(), g.edd);
+    el.innerHTML = svg + '<p class="rb">' + esc(sizeText(g.w)) + '</p><p class="rt">Dự sinh ' + dmy(g.edd) + (left >= 0 ? ' · còn ' + left + ' ngày' : ' · đã qua ' + (-left) + ' ngày') + '</p><a class="btn" href="#tuan-' + Math.min(Math.max(g.w, 4), 42) + '">Xem tuần ' + g.w + ' của bé và mẹ</a>';
+  } else {
+    el.innerHTML = svg + '<p class="rt">Nhập tuổi thai, ngày kinh cuối hoặc ngày dự sinh để xem bé đang lớn thế nào và nhận câu hỏi phù hợp tuần thai.</p><button class="btn" type="button" data-open-ga>Nhập ngày</button>';
+  }
+}
+
+/* ---------- tìm kiếm ---------- */
+let IDX = [];
+function buildIndex() {
+  IDX = [];
+  D.tc.forEach(t => IDX.push({ k: 'tc', id: t.id, name: t.ten, lv: t.muc, n: norm(t.ten), syn: norm(t.khac.join(' | ')), lab: 'Triệu chứng' }));
+  D.tv.forEach(a => IDX.push({ k: 'bai', id: a.id, name: a.ten, n: norm(a.ten), syn: norm((a.tu || []).join(' | ')), lab: 'Kiến thức' }));
+}
+function search(q) {
+  const nq = norm(q);
+  if (!nq) return [];
+  const out = [];
+  const wm = /^(?:tuan|thai|tuoi thai)?\s*(\d{1,2})(?:\s*\+\s*\d)?(?:\s*tuan)?$/.exec(nq);
+  if (wm) { const w = +wm[1]; if (w >= 4 && w <= 42) out.push({ k: 'tuan', id: String(w), name: 'Tuần ' + w + ': bé và mẹ thế nào', lab: 'Theo tuần', sc: 99 }); }
+  const toks = nq.split(' ').filter(Boolean);
+  for (const it of IDX) {
+    let sc = 0, all = true;
+    for (const t of toks) {
+      const inN = it.n.includes(t), inS = it.syn.includes(t);
+      if (!inN && !inS) { all = false; continue; }
+      sc += inN ? 3 : 2;
+    }
+    if (it.n.includes(nq)) sc += 6; else if (it.syn.includes(nq)) sc += 5;
+    if (it.n.startsWith(nq)) sc += 2;
+    if (!all) sc = sc / 3;
+    if (it.k === 'tc') sc += 0.5;
+    if (sc >= 2) out.push({ ...it, sc });
+  }
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
+}
+function hrefOf(r) { return r.k === 'tc' ? '#tc-' + r.id : r.k === 'bai' ? '#bai-' + r.id : '#tuan-' + r.id; }
+$$('form[data-search]').forEach(form => {
+  const inp = $('input', form), box = $('.sug', form);
+  let res = [], act = -1;
+  const close = () => { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); act = -1; inp.removeAttribute('aria-activedescendant'); };
+  const draw = () => {
+    if (!inp.value.trim() || !ready) { close(); return; }
+    res = search(inp.value);
+    box.innerHTML = res.length
+      ? res.map((r, i) => '<div role="option" id="' + box.id + '-' + i + '" aria-selected="' + (i === act) + '" data-i="' + i + '">' + (r.k === 'tc' ? '<span class="dot l' + r.lv + '"></span>' : '') + '<span>' + esc(r.name) + '</span><span class="k">' + esc(r.lab) + '</span></div>').join('')
+      : '<div class="none">Chưa tìm thấy. Thử từ khác, hoặc xem danh sách theo vùng cơ thể bên dưới.</div>';
+    box.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    if (act >= 0) inp.setAttribute('aria-activedescendant', box.id + '-' + act); else inp.removeAttribute('aria-activedescendant');
+  };
+  const go = r => { close(); inp.value = ''; location.hash = hrefOf(r).slice(1); };
+  inp.addEventListener('input', () => { act = -1; draw(); });
+  inp.addEventListener('focus', draw);
+  inp.addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); act = Math.min(act + 1, res.length - 1); draw(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); act = Math.max(act - 1, -1); draw(); }
+    else if (e.key === 'Escape') close();
+  });
+  box.addEventListener('mousedown', e => e.preventDefault());
+  box.addEventListener('click', e => { const o = e.target.closest('[data-i]'); if (o) go(res[+o.dataset.i]); });
+  inp.addEventListener('blur', () => setTimeout(close, 120));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!ready) return;
+    res = search(inp.value);
+    if (act >= 0 && res[act]) go(res[act]);
+    else if (res.length) go(res[0]);
+    else { draw(); if (!inp.value.trim()) inp.focus(); }
+  });
+});
+
+/* ---------- trang chủ ---------- */
+function chip(t) { return '<a class="chip" href="#tc-' + esc(t.id) + '"><span class="dot l' + t.muc + '"></span>' + esc(t.ten) + '</a>'; }
+function renderHome() {
+  $('#quick').innerHTML = QUICK.map(id => byId[id]).filter(Boolean).map(chip).join('');
+  $('#groups').innerHTML = NHOM_TC.map(([k, name]) => {
+    const list = D.tc.filter(t => t.nhom === k);
+    return list.length ? '<div class="card"><h3>' + esc(name) + '</h3><div class="chips">' + list.map(chip).join('') + '</div></div>' : '';
+  }).join('');
+  renderTimeline($('#tl-home'));
+}
+function renderTimeline(el, wk) {
+  if (!el) return;
+  const g = ga(), lo = 4, hi = 42, pos = w => ((Math.min(Math.max(w, lo), hi) - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  const mark = wk != null ? wk + 0.5 : okGA(g) ? g.days / 7 : null;
+  const now = mark != null && mark >= lo && mark <= hi ? '<span class="now" style="left:' + pos(mark) + '" title="' + (wk != null ? 'Tuần đang xem' : 'Hôm nay') + '"></span>' : '';
+  let h = '<div class="row head"><div class="lab"></div><div class="scale">' + [4, 8, 12, 16, 20, 24, 28, 32, 36, 40].map(w => '<span style="left:' + pos(w) + '">' + w + '</span>').join('') + '</div></div>';
+  h += MOC.map(m => '<div class="row"><div class="lab"><a href="#nguon-' + m.s + '">' + esc(m.t) + '</a><small>' + esc(m.n) + '</small></div><div class="track"><span class="bar' + (m.soft ? ' soft' : '') + '" style="left:' + pos(m.a) + ';width:calc(' + pos(m.b) + ' - ' + pos(m.a) + ')"></span>' + now + '</div></div>').join('');
+  h += '<div class="row"><div class="lab"><a href="#nguon-who16">Lịch tiếp xúc khám thai của WHO</a><small>ít nhất 8 lần</small></div><div class="track">' + WHO8.map(w => '<span class="dotw" style="left:' + pos(w) + '" title="Tuần ' + w + '"></span>').join('') + now + '</div></div>';
+  h += '<p class="mut small" style="margin:10px 0 0">Đường đỏ: ' + (wk != null ? 'tuần đang xem' : okGA(g) ? 'tuổi thai hôm nay' : 'nhập tuổi thai để thấy vị trí của bạn') + '. Thanh nhạt: tùy chọn hoặc tùy trường hợp. Lịch cụ thể theo hẹn của bác sĩ.</p>';
+  el.innerHTML = h;
+}
+
+/* ---------- trang triệu chứng ---------- */
+const srcLinks = arr => '<div class="srcs">' + (arr || []).filter(s => srcById[s]).map(s => '<a href="#nguon-' + esc(s) + '" title="' + esc(srcById[s].ten) + '">[' + srcNum[s] + '] ' + esc(srcById[s].to) + '</a>').join('') + '</div>';
+function visibleQ(q, g) {
+  if (!okGA(g) || q.ga) return true;
+  if (q.tu != null && g.w < q.tu) return false;
+  if (q.den != null && g.w >= q.den) return false;
+  return true;
+}
+function renderTC(id, keepFocus) {
+  const s = byId[id], body = $('#tc-body');
+  if (!s) { body.innerHTML = '<p>Không tìm thấy triệu chứng này. <a href="#tra-cuu">Về trang tra cứu</a></p>'; return; }
+  const g = ga(), A = answers[id] || (answers[id] = {});
+  const qs = s.hoi.map((q, i) => ({ ...q, i })).filter(q => visibleQ(q, g));
+  const ans = q => (q.ga && okGA(g) ? g.w >= q.ga[0] && g.w < q.ga[1] : A[q.i]);
+  let lv = s.muc, open = 0; const yes = [];
+  qs.forEach(q => { const a = ans(q); if (a === true) { yes.push(q); lv = Math.max(lv, q.m); } else if (a !== false) open++; });
+  const fin = open === 0 || lv === 3;
+  const phone = store.get('tk-sdt');
+  const hidden = s.hoi.length - qs.length;
+  const qhtml = qs.length ? '<ul class="qlist">' + qs.map(q => {
+    const a = ans(q), auto = !!(q.ga && okGA(g));
+    return '<li class="q"><div class="qt">' + esc(q.q) + (q.m > 1 ? '<span class="lvl l' + q.m + '">' + (q.m === 3 ? 'Cấp cứu' : 'Khám sớm') + '</span>' : '') + (auto ? '<span class="tag">tự điền theo tuổi thai</span>' : '') + '</div>'
+      + '<div class="yn" role="group" aria-label="Trả lời"><button type="button" data-q="' + q.i + '" data-v="1" aria-pressed="' + (a === true) + '"' + (auto ? ' disabled' : '') + '>Có</button><button type="button" data-q="' + q.i + '" data-v="0" aria-pressed="' + (a === false) + '"' + (auto ? ' disabled' : '') + '>Không</button></div>'
+      + (a === true && q.g ? '<p class="why l' + q.m + '">' + esc(q.g) + '</p>' : '') + '</li>';
+  }).join('') + '</ul>' : '<p>Không có câu hỏi thêm: hãy làm theo hướng dẫn bên cạnh.</p>';
+  const res = '<div class="res l' + lv + '" role="status" aria-live="polite"><p class="lt">' + (fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời') + '</p><h2>' + LV[lv].t + '</h2><p class="act">' + LV[lv].a + '</p>'
+    + (yes.length ? '<p style="margin:0">Vì bạn trả lời Có với:</p><ul>' + yes.map(q => '<li>' + esc(q.q) + '</li>').join('') + '</ul>' : '')
+    + (!fin ? '<p class="pend">Còn ' + open + ' câu chưa trả lời. Trả lời hết để gợi ý chính xác hơn.</p>' : '')
+    + (lv >= 2 ? '<div class="calls">' + (lv === 3 ? '<a href="tel:115">Gọi 115</a>' : '') + (phone ? '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '">Nơi khám thai: ' + esc(phone) + '</a>' : '') + (lv === 2 ? bsLinks() : '') + (phone ? '' : '<a href="#nguy-hiem">Lưu số nơi khám thai</a>') + '</div>' : '')
+    + (lv === 1 && LH.zalo ? '<p class="bs-hoi">Muốn hỏi thêm? <a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>, tư vấn miễn phí.</p>' : '') /* website */
+    + '<p class="disc">Đây là gợi ý, không phải chẩn đoán. Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p></div>';
+  const trs = (s.tc || []).map(t => TRI[t]).join(', ');
+  body.innerHTML = '<h1>' + esc(s.ten) + '</h1>'
+    + '<div class="thead"><span class="pill l' + s.muc + '">' + LV[s.muc].s + '</span>' + (trs ? '<span class="pill">Hay gặp: ' + esc(trs) + '</span>' : '') + (okGA(g) ? '<span class="pill">Đang tính theo tuần ' + g.w + '</span>' : '') + '</div>'
+    + '<p class="lead" style="max-width:75ch;font-size:17px">' + esc(s.tom) + '</p>'
+    + '<div class="tgrid"><div class="card"><div class="qhead"><h2>Trả lời nhanh</h2><span class="mut small">' + (qs.length - open) + '/' + qs.length + ' câu</span></div>'
+    + (hidden > 0 ? '<p class="mut small" style="margin:0 0 4px">Đã ẩn ' + hidden + ' câu không áp dụng cho tuần thai ' + g.w + '.</p>' : '')
+    + (!okGA(g) && s.hoi.some(q => q.tu != null || q.den != null || q.ga) ? '<p class="mut small" style="margin:0 0 4px">Nhập tuổi thai để bỏ bớt câu hỏi không cần thiết.</p>' : '')
+    + qhtml
+    + (qs.length ? '<div class="qact"><button class="btn sm" type="button" data-none>Tôi không có dấu hiệu nào ở trên</button><button class="btn sm ghost" type="button" data-reset>Làm lại</button></div>' : '')
+    + '</div><div class="side">' + res + '</div></div>'
+    + '<div class="blk"><h3>Có thể do</h3><ul class="cause">' + s.nn.map(c => '<li><b>' + esc(c[0]) + '</b>' + esc(c[1]) + '</li>').join('') + '</ul></div>'
+    + '<div class="blk"><h3>' + (s.muc === 3 ? 'Cần làm ngay' : 'Bạn có thể làm gì') + '</h3><ul class="care">' + s.lam.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'
+    + (s.luu ? '<div class="blk note">' + esc(s.luu) + '</div>' : '')
+    + (s.lq && s.lq.length ? '<div class="blk"><h3>Triệu chứng liên quan</h3><div class="chips">' + s.lq.map(x => byId[x]).filter(Boolean).map(chip).join('') + '</div></div>' : '')
+    + '<div class="blk"><h3>Nguồn</h3>' + srcLinks(s.src) + '</div>';
+  if (keepFocus) { const b = $('[data-q="' + keepFocus[0] + '"][data-v="' + keepFocus[1] + '"]', body); if (b) b.focus({ preventScroll: true }); }
+  barState = { lv, fin, open };
+  const rb = $('.res', body); resIO.disconnect(); if (rb) resIO.observe(rb);
+  drawBar();
+}
+const BAR = { 1: 'Thường gặp: theo dõi tại nhà', 2: 'Nên đi khám trong 24 giờ', 3: 'Đi cấp cứu ngay' };
+let barState = null, resSeen = false;
+const resIO = new IntersectionObserver(es => { es.forEach(e => { resSeen = e.isIntersecting; }); drawBar(); });
+function drawBar() {
+  const bar = $('#tcbar');
+  const on = cur.v === 'tc' && barState && !resSeen;
+  bar.hidden = !on; document.body.classList.toggle('bar-on', !!on);
+  if (!on) return;
+  const { lv, fin, open } = barState;
+  bar.className = 'tcbar l' + lv;
+  bar.innerHTML = '<span class="tx"><b>' + BAR[lv] + '</b><small>' + (fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời · còn ' + open + ' câu') + '</small></span>' + (lv === 3 ? '<a class="btn sm" href="tel:115" tabindex="-1">Gọi 115</a>' : '') + '<button class="btn sm" type="button" tabindex="-1" data-bar>Xem gợi ý</button>';
+}
+$('#tcbar').addEventListener('click', e => { if (e.target.closest('[data-bar]')) { const rb = $('#tc-body .res'); if (rb) rb.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
+$('#tc-body').addEventListener('click', e => {
+  const id = cur.id; if (!id) return;
+  const A = answers[id] || (answers[id] = {});
+  const b = e.target.closest('[data-q]');
+  if (b) { const i = +b.dataset.q, v = b.dataset.v === '1'; if (A[i] === v) delete A[i]; else A[i] = v; renderTC(id, [i, b.dataset.v]); return; }
+  if (e.target.closest('[data-none]')) { const g = ga(); byId[id].hoi.forEach((q, i) => { if (A[i] === undefined && visibleQ(q, g) && !(q.ga && okGA(g))) A[i] = false; }); renderTC(id); return; }
+  if (e.target.closest('[data-reset]')) { answers[id] = {}; renderTC(id); }
+});
+
+/* ---------- theo tuần ---------- */
+function mocHtml(w) {
+  const m = MOC.filter(x => w >= x.a && w < x.b && !(x.t.startsWith('Ngủ nghiêng') && w > 28));
+  const who = WHO8.includes(w);
+  if (!m.length && !who) return '';
+  return '<div class="wsec"><h3>Mốc khám, xét nghiệm trong khoảng tuần này</h3><ul>' + m.map(x => '<li>' + esc(x.t) + ' <span class="mut">(' + esc(x.n) + ')</span></li>').join('') + (who ? '<li>Lịch khám của WHO có một lần tiếp xúc ở tuần ' + w + '</li>' : '') + '</ul></div>';
+}
+function gdHtml(w) {
+  const g = D.gd.find(x => x.tri === tri(w));
+  if (!g) return '';
+  const li = a => '<ul>' + a.map(x => '<li>' + esc(x[0]) + '</li>').join('') + '</ul>';
+  const ss = a => srcLinks([...new Set(a.map(x => x[1]))]);
+  return '<div class="wgrid2"><div class="card gd"><h3>Suốt ' + esc(g.ten) + '</h3>' + li(g.viec) + ss(g.viec) + '</div><div class="card gd di"><h3>Đi khám ngay nếu</h3>' + li(g.di) + ss(g.di) + '<p style="margin:12px 0 0"><a class="btn sm" href="#nguy-hiem">Xem tất cả dấu hiệu nguy hiểm</a></p></div></div>';
+}
+function renderWeek(w) {
+  const g = ga(), me = okGA(g) ? g.w : null, t = weekBy[w];
+  $('#w-title').textContent = 'Tuần ' + w;
+  $('#w-sub').textContent = TRI[tri(w)] + (me === w ? ' · tuần hiện tại của bạn' : '');
+  const sc = $('#wscroll');
+  if (!sc.children.length) sc.innerHTML = D.tuan.map(x => '<button type="button" role="listitem" class="t' + tri(x.w) + '" data-w="' + x.w + '">' + x.w + '</button>').join('');
+  $$('button', sc).forEach(b => { b.setAttribute('aria-current', String(+b.dataset.w === w)); b.classList.toggle('me', +b.dataset.w === me); });
+  const cb = $('button[aria-current=true]', sc); if (cb) cb.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const gw = D.tuan.filter(x => x.g);
+  const bars = '<div class="bars" aria-label="Cân nặng thai theo tuần">' + gw.map(x => '<button type="button" data-w="' + x.w + '" class="' + (x.w === w ? 'on' : x.w === me ? 'me' : '') + '" style="height:' + Math.max(3, x.g / 3619 * 100).toFixed(1) + '%" title="Tuần ' + x.w + ': ' + fmt(x.g) + ' g" aria-label="Tuần ' + x.w + ', ' + fmt(x.g) + ' gam"></button>').join('') + '</div><div class="barsx"><span>14 tuần</span><span>27</span><span>40 tuần</span></div>';
+  $('#w-body').innerHTML = '<div class="wgrid"><div class="card"><p class="mut" style="margin:0">Kích thước tham khảo</p><p class="size">' + esc(sizeText(w)) + '</p><p class="mut small" style="margin:0">' + (t && t.crl ? 'Chiều dài đầu–mông tính theo công thức Robinson.' : t && t.g ? 'Cân nặng ước tính trung bình (Hadlock). Mỗi bé mỗi khác.' : '') + '</p>' + bars + '<p class="mut small" style="margin:6px 0 0">Bấm vào cột để xem tuần đó.' + (me != null ? ' Cột đỏ: tuần của bạn.' : '') + '</p></div>'
+    + '<div class="card">' + (t ? '<div class="wsec"><h3>Bé</h3><p>' + esc(t.be) + '</p></div>' + (t.me ? '<div class="wsec"><h3>Mẹ</h3><p>' + esc(t.me) + '</p></div>' : '') + '<div class="wsec"><h3>Việc nên làm</h3><ul>' + t.viec.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'
+      + mocHtml(w)
+      + (t.lq && t.lq.length ? '<div class="wsec"><h3>Triệu chứng hay gặp quanh tuần này</h3><div class="chips">' + t.lq.map(x => byId[x]).filter(Boolean).map(chip).join('') + '</div></div>' : '') + '<div class="wsec"><h3>Nguồn</h3>' + srcLinks([...t.src, t.g ? 'hadlock' : t.crl ? 'robinson' : null].filter(Boolean)) + '</div>' : '') + '</div></div>' + gdHtml(w);
+  renderTimeline($('#tl-week'), w);
+}
+document.addEventListener('click', e => { const b = e.target.closest('#wscroll [data-w], .bars [data-w]'); if (b) location.hash = 'tuan-' + b.dataset.w; });
+$('#wPrev').addEventListener('click', () => { if (cur.w > 4) location.hash = 'tuan-' + (cur.w - 1); });
+$('#wNext').addEventListener('click', () => { if (cur.w < 42) location.hash = 'tuan-' + (cur.w + 1); });
+$('#v-tuan').addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if (e.key === 'ArrowLeft' && cur.w > 4) { location.hash = 'tuan-' + (cur.w - 1); }
+  if (e.key === 'ArrowRight' && cur.w < 42) { location.hash = 'tuan-' + (cur.w + 1); }
+});
+
+/* ---------- thư viện ---------- */
+let tvCat = '';
+function renderTV() {
+  $('#tvcat').innerHTML = [['', 'Tất cả'], ...D.nhom.map(n => [n.id, n.ten])].map(([id, t]) => '<button type="button" class="chip" data-cat="' + id + '" aria-pressed="' + (tvCat === id) + '">' + esc(t) + '</button>').join('');
+  const q = norm($('#tvq').value), toks = q.split(' ').filter(Boolean);
+  const nm = Object.fromEntries(D.nhom.map(n => [n.id, n.ten]));
+  const list = D.tv.filter(a => (!tvCat || a.nhom === tvCat) && (!toks.length || toks.every(t => norm(a.ten + ' ' + a.tom + ' ' + (a.tu || []).join(' ')).includes(t))));
+  $('#tvgrid').innerHTML = list.length ? list.map(a => '<a href="#bai-' + esc(a.id) + '"><span class="c">' + esc(nm[a.nhom] || '') + (a.cc || a.qz ? ' · có công cụ' : '') + '</span><b>' + esc(a.ten) + '</b><p>' + esc(a.tom) + '</p></a>').join('') : '<p class="mut">Không có bài phù hợp. Thử từ khóa khác.</p>';
+}
+$('#tvq').addEventListener('input', renderTV);
+$('#tvcat').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { tvCat = b.dataset.cat; renderTV(); } });
+
+/* ---------- bài viết + công cụ ---------- */
+function renderBai(id) {
+  const a = tvById[id], el = $('#bai-body');
+  if (!a) { el.innerHTML = '<p>Không tìm thấy bài viết. <a href="#thu-vien">Về thư viện</a></p>'; return; }
+  const nm = (D.nhom.find(n => n.id === a.nhom) || {}).ten || '';
+  let h = '<a class="btn sm" href="#thu-vien">← Thư viện</a><p class="mut" style="margin:18px 0 4px;font-weight:600">' + esc(nm) + '</p><h1>' + esc(a.ten) + '</h1><p class="lead">' + esc(a.tom) + '</p>';
+  if (a.cc === 'lich') h += '<div class="tool"><h3>Các mốc theo tuần</h3><div class="tl" id="tl-art"></div></div>';
+  if (a.cc === 'dem') h += '<div class="tool" id="kick"></div>';
+  if (a.cc === 'can') h += '<div class="tool" id="wcalc"></div>';
+  (a.phan || []).forEach(p => {
+    h += '<section><h2 style="font-size:22px">' + esc(p.h) + '</h2>' + (p.p ? '<p>' + esc(p.p) + '</p>' : '') + (p.ds ? '<ul>' + p.ds.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '')
+      + (p.cmp ? '<div class="cmp"><div class="h"></div><div class="h">Gò sinh lý</div><div class="h">Chuyển dạ thật</div>' + p.cmp.map(r => '<div class="k">' + esc(r[0]) + '</div><div>' + esc(r[1]) + '</div><div>' + esc(r[2]) + '</div>').join('') + '</div>' : '') + '</section>';
+  });
+  if (a.qz) h += '<section><ul class="qz">' + a.qz.map((x, i) => '<li data-qz="' + i + '"><p class="st">' + esc(x[0]) + '</p><div class="bt"><button class="btn sm" type="button" data-a="1">Đúng</button><button class="btn sm" type="button" data-a="0">Sai</button></div><div class="ansbox"></div></li>').join('') + '</ul></section>';
+  h += '<section><h2 style="font-size:22px">Nguồn</h2>' + srcLinks(a.src) + '</section>';
+  el.innerHTML = h;
+  if (a.cc === 'lich') renderTimeline($('#tl-art'));
+  if (a.cc === 'dem') kickInit($('#kick'));
+  if (a.cc === 'can') wcalcInit($('#wcalc'));
+  if (a.qz) el.querySelector('.qz').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const li = b.closest('[data-qz]'), x = a.qz[+li.dataset.qz], pick = b.dataset.a === '1', right = pick === x[1];
+    $$('[data-a]', li).forEach(k => { k.setAttribute('aria-pressed', String(k === b)); });
+    $('.ansbox', li).innerHTML = '<div class="ans ' + (right ? 'y' : 'n') + '"><b>' + (right ? 'Chính xác' : 'Chưa đúng') + ': câu này ' + (x[1] ? 'Đúng' : 'Sai') + '.</b>' + esc(x[2]) + srcLinks(x[3]) + '</div>';
+  });
+}
+let kickTimer = null;
+function kickInit(el) {
+  const load = () => { try { return JSON.parse(store.get('tk-dem') || 'null'); } catch (e) { return null; } };
+  const save = s => store.set('tk-dem', s ? JSON.stringify(s) : null);
+  const mmss = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ' giờ ' : '') + m + ' phút ' + String(s % 60).padStart(2, '0') + ' giây'; };
+  function draw() {
+    const s = load(), now = Date.now();
+    if (kickTimer) { clearInterval(kickTimer); kickTimer = null; }
+    if (!s) { el.innerHTML = '<h3>Bộ đếm cử động thai</h3><div class="kc"><p class="mut" style="margin:0">Chọn lúc bé hay cử động (thường sau bữa ăn), nằm nghiêng trái hoặc ngồi thoải mái, rồi bấm bắt đầu.</p><button class="btn pri tap" type="button" data-k="start">Bắt đầu đếm</button></div>'; return; }
+    const end = s.end || now, el2 = end - s.start, done = s.n >= 10, over = !done && el2 >= 2 * 3600e3;
+    el.innerHTML = '<h3>Bộ đếm cử động thai</h3><div class="kc"><div><div class="num">' + s.n + '<span class="mut" style="font-size:.45em"> / 10</span></div><p class="mut" style="margin:4px 0 0" id="kt">' + mmss(el2) + '</p></div>'
+      + (done ? '<p class="msg good">Đủ 10 cử động sau ' + mmss(el2) + '.</p>' : '<button class="btn pri tap" type="button" data-k="tap">Bé vừa cử động</button>')
+      + (over ? '<p class="msg bad">Đã 2 giờ mà chưa đủ 10 cử động: hãy liên hệ bác sĩ hoặc đến bệnh viện ngay.</p>' : '')
+      + '<p class="mut small" style="margin:0">Bất cứ lúc nào bạn thấy bé cử động ít hơn hoặc khác thường ngày, hãy đi khám ngay, không cần đếm cho đủ.</p><div><button class="btn sm" type="button" data-k="undo"' + (s.n ? '' : ' disabled') + '>Bớt 1</button> <button class="btn sm ghost" type="button" data-k="reset">Đếm lại từ đầu</button></div></div>';
+    if (!s.end) kickTimer = setInterval(() => { const k = $('#kt', el); if (!k || !document.body.contains(el)) { clearInterval(kickTimer); kickTimer = null; return; } const ms = Date.now() - s.start; k.textContent = mmss(ms); if (ms >= 2 * 3600e3 && !$('.msg.bad', el)) draw(); }, 1000);
+  }
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    const k = b.dataset.k; let s = load();
+    if (k === 'start') s = { start: Date.now(), n: 0 };
+    else if (k === 'reset') s = null;
+    else if (s && k === 'tap') { s.n++; if (s.n >= 10) s.end = Date.now(); }
+    else if (s && k === 'undo' && s.n > 0) { s.n--; delete s.end; }
+    save(s); draw();
+  });
+  draw();
+}
+function wcalcInit(el) {
+  let v = {}; try { v = JSON.parse(store.get('tk-can') || '{}'); } catch (e) { v = {}; }
+  el.innerHTML = '<h3>Tính mức tăng cân nên có</h3><div class="fgrid"><label>Chiều cao (cm)<input id="wh" type="number" inputmode="decimal" min="120" max="210" value="' + esc(v.h || '') + '"></label><label>Cân nặng trước mang thai (kg)<input id="wp" type="number" inputmode="decimal" min="30" max="200" value="' + esc(v.p || '') + '"></label><label>Cân nặng hiện tại (kg, không bắt buộc)<input id="wn" type="number" inputmode="decimal" min="30" max="220" value="' + esc(v.n || '') + '"></label></div><label class="chk"><input id="wt" type="checkbox"' + (v.t ? ' checked' : '') + '> Mang song thai</label><div class="wout" id="wout" aria-live="polite"></div>';
+  const calc = () => {
+    const h = parseFloat($('#wh', el).value), p = parseFloat($('#wp', el).value), n = parseFloat($('#wn', el).value), t = $('#wt', el).checked;
+    store.set('tk-can', JSON.stringify({ h: $('#wh', el).value, p: $('#wp', el).value, n: $('#wn', el).value, t }));
+    const out = $('#wout', el);
+    if (!(h >= 120 && h <= 210 && p >= 30 && p <= 200)) { out.innerHTML = '<p class="mut">Nhập chiều cao và cân nặng trước khi mang thai để xem kết quả.</p>'; return; }
+    const bmi = p / (h / 100) ** 2;
+    const C = bmi < 18.5 ? { c: 'Thiếu cân', r: [12.5, 18], w: [0.44, 0.58], tw: null } : bmi < 25 ? { c: 'Bình thường', r: [11.5, 16], w: [0.35, 0.5], tw: [16.8, 24.5] } : bmi < 30 ? { c: 'Thừa cân', r: [7, 11.5], w: [0.23, 0.33], tw: [14.1, 22.7] } : { c: 'Béo phì', r: [5, 9], w: [0.17, 0.27], tw: [11.5, 19.1] };
+    const R = t ? C.tw : C.r;
+    const f1 = x => x.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+    let o = '<p><b>BMI trước mang thai: ' + f1(bmi) + '</b> (' + C.c + ')</p>';
+    if (!R) { o += '<p>IOM chưa có khuyến nghị cho song thai ở nhóm thiếu cân. Hãy hỏi bác sĩ mức phù hợp.</p>'; out.innerHTML = o; return; }
+    o += '<p>Tổng mức tăng nên có cả thai kỳ: <b>' + f1(R[0]) + '–' + f1(R[1]) + ' kg</b>' + (t ? ' (song thai, khuyến nghị tạm thời)' : '') + '.' + (!t ? ' Từ tam cá nguyệt 2: khoảng ' + f1(C.w[0]) + '–' + f1(C.w[1]) + ' kg mỗi tuần.' : '') + '</p>';
+    const g = ga();
+    if (n >= 30 && okGA(g) && !t) {
+      const wk = g.days / 7, lo = wk <= 13 ? 0 : Math.min(R[0], 0.5 + C.w[0] * (wk - 13)), hi = wk <= 13 ? 2 : Math.min(R[1], 2 + C.w[1] * (wk - 13)), gain = n - p;
+      const max = Math.max(R[1] + 4, gain + 2), pc = x => (Math.max(0, Math.min(x, max)) / max * 100).toFixed(1) + '%';
+      o += '<p>Đến tuần ' + g.w + ', khoảng tham khảo: <b>' + f1(lo) + '–' + f1(hi) + ' kg</b>. Bạn đã tăng <b>' + f1(gain) + ' kg</b>' + (gain < lo ? ' – thấp hơn khoảng tham khảo.' : gain > hi ? ' – cao hơn khoảng tham khảo.' : ' – trong khoảng tham khảo.') + '</p>'
+        + '<div class="range" aria-hidden="true"><span class="ok" style="left:' + pc(lo) + ';width:calc(' + pc(hi) + ' - ' + pc(lo) + ')"></span><span class="me" style="left:' + pc(gain) + '"></span></div><p class="mut small">Khung xanh: khoảng tham khảo đến tuần hiện tại. Vạch đỏ: mức bạn đã tăng.</p>';
+    } else if (n >= 30 && !okGA(g)) o += '<p class="mut small">Nhập tuổi thai ở đầu trang để so sánh với mức tăng đến tuần hiện tại.</p>';
+    o += '<p class="mut small">Theo IOM 2009. Kết quả chỉ để tham khảo, bác sĩ sẽ cho mục tiêu phù hợp với bạn.</p>';
+    out.innerHTML = o;
+  };
+  el.addEventListener('input', calc);
+  calc();
+}
+
+/* ---------- nguồn ---------- */
+function renderSrc() {
+  const groups = [...new Set(D.nguon.map(n => n.nhom))];
+  $('#src-body').innerHTML = groups.map(gname => '<h2 style="font-size:22px;margin-top:24px">' + esc(gname) + '</h2><ul class="slist">' + D.nguon.filter(n => n.nhom === gname).map(n => '<li id="nguon-' + esc(n.id) + '" tabindex="-1"><span class="n">' + srcNum[n.id] + '</span><span><b>' + esc(n.to) + '</b>' + (n.nam ? ' (' + esc(n.nam) + ')' : '') + '. ' + esc(n.ten) + '<br><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.url.replace(/^https?:\/\//, '')) + '</a></span></li>').join('') + '</ul>').join('');
+}
+
+/* ---------- điều hướng ---------- */
+const cur = { v: '', id: '', w: 20 };
+function show(v) {
+  $$('.view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
+  if (v !== 'tc') { $('#tcbar').hidden = true; document.body.classList.remove('bar-on'); }
+  $$('nav.tabs a').forEach(a => { if (a.dataset.v === v || (v === 'tc' && a.dataset.v === 'home') || (v === 'bai' && a.dataset.v === 'tv')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+function route(soft) {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const prev = cur.v + ':' + cur.id + ':' + cur.w;
+  if (!ready) { show(h === 'nguy-hiem' ? 'nguy' : 'home'); return; }
+  let m;
+  if ((m = /^tc-(.+)$/.exec(h))) { cur.v = 'tc'; cur.id = m[1]; show('tc'); renderTC(cur.id); document.title = (byId[cur.id] ? byId[cur.id].ten + ' – ' : '') + TT; }
+  else if (h === 'nguy-hiem') { cur.v = 'nguy'; cur.id = ''; show('nguy'); document.title = 'Dấu hiệu nguy hiểm – ' + TT; }
+  else if ((m = /^tuan(?:-(\d{1,2}))?$/.exec(h))) { const g = ga(); let w = m[1] ? +m[1] : okGA(g) ? g.w : 12; w = Math.min(42, Math.max(4, w)); cur.v = 'tuan'; cur.id = ''; cur.w = w; show('tuan'); renderWeek(w); document.title = 'Tuần ' + w + ' – ' + TT; }
+  else if (h === 'thu-vien') { cur.v = 'tv'; cur.id = ''; show('tv'); renderTV(); document.title = 'Thư viện – ' + TT; }
+  else if ((m = /^bai-(.+)$/.exec(h))) { if (soft && cur.v === 'bai' && cur.id === m[1]) return; cur.v = 'bai'; cur.id = m[1]; show('bai'); renderBai(cur.id); document.title = (tvById[cur.id] ? tvById[cur.id].ten + ' – ' : '') + TT; }
+  else if ((m = /^nguon(?:-(.+))?$/.exec(h))) {
+    cur.v = 'nguon'; cur.id = ''; show('nguon'); document.title = 'Nguồn – ' + TT;
+    if (m[1]) { const li = document.getElementById('nguon-' + m[1]); if (li) { li.scrollIntoView({ block: 'center' }); li.classList.add('flash'); li.focus({ preventScroll: true }); setTimeout(() => li.classList.remove('flash'), 1800); } return; }
+  }
+  else { cur.v = 'home'; cur.id = ''; show('home'); document.title = TT; }
+  if (!soft && prev !== cur.v + ':' + cur.id + ':' + cur.w) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => route(false));
+
+/* ---------- chế độ đêm ---------- */
+const root = document.documentElement;
+const isDark = () => root.classList.contains('night') || (!root.classList.contains('day') && (root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)));
+function applyTheme(t) { root.classList.toggle('night', t === 'night'); root.classList.toggle('day', t === 'day'); $('#nightLbl').textContent = isDark() ? 'Ngày' : 'Đêm'; }
+$('#nightBtn').addEventListener('click', () => { const t = isDark() ? 'day' : 'night'; store.set('tk-theme', t); applyTheme(t); });
+applyTheme(store.get('tk-theme') || '');
+new MutationObserver(() => applyTheme(store.get('tk-theme') || '')).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- số điện thoại ---------- */
+const sdt = $('#sdt');
+sdt.value = store.get('tk-sdt') || '';
+$('#sdtSave').addEventListener('click', () => { store.set('tk-sdt', sdt.value.trim()); $('#sdtMsg').textContent = sdt.value.trim() ? 'Đã lưu trên máy này.' : 'Đã xóa số đã lưu.'; });
+
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ answers }));
+
+/* ---------- tải dữ liệu ---------- */
+renderRing();
+onGA();
+route(true);
+const files = ['trieu-chung', 'tuan-thai', 'thu-vien', 'nhom-thu-vien', 'nguon', 'giai-doan'];
+Promise.all(files.map(f => fetch(DATA_DIR + f + '.json').then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  .then(([tc, tuan, tv, nhom, nguon, gd]) => {
+    Object.assign(D, { tc, tuan, tv, nhom, nguon, gd });
+    byId = Object.fromEntries(tc.map(t => [t.id, t]));
+    tvById = Object.fromEntries(tv.map(a => [a.id, a]));
+    weekBy = Object.fromEntries(tuan.map(t => [t.w, t]));
+    srcById = Object.fromEntries(nguon.map(n => [n.id, n]));
+    nguon.forEach((n, i) => { srcNum[n.id] = i + 1; });
+    buildIndex(); ready = true;
+    renderHome(); renderSrc(); renderRing(); onGA();
+    route(false);
+  })
+  .catch(() => { $('#quick').innerHTML = '<span class="load">Không tải được dữ liệu. Hãy tải lại trang.</span>'; });
+}

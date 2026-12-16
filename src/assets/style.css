@@ -372,3 +372,13 @@ label.check input{width:1.1rem;height:1.1rem;margin:.2rem 0 0;padding:0;flex:non
 .diary-quote p{font:italic 500 clamp(1.08rem,2.4vw,1.25rem)/1.55 var(--display);color:var(--ink)}
 .diary .prose>p:first-child{font-weight:500}
 .diary-note{margin-top:2rem;padding:.9rem 1.1rem;border:1px dashed var(--line);border-radius:12px;font-size:.88rem;font-style:italic;color:var(--muted)}
+
+/* công cụ tra cứu triệu chứng thai kỳ: thẻ rộng đầu mục Công cụ, chip nổi bật ở Tìm nhanh */
+.sym-tool{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem 2rem;background:linear-gradient(135deg,var(--accent-soft),var(--surface) 75%)}
+.sym-tool p{color:var(--muted);margin-top:.4rem;max-width:62ch}
+.sym-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.sym-act{display:grid;gap:.6rem;justify-items:stretch}
+.sym-act .btn{justify-content:center}
+@media (max-width:820px){.sym-tool{grid-template-columns:1fr}.sym-act{display:flex;flex-wrap:wrap}}
+.chip.chip-hl{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip.chip-hl:hover{color:var(--accent-ink);filter:brightness(1.07)}
