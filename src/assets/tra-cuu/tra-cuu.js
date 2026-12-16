@@ -521,6 +521,9 @@ Promise.all(files.map(f => fetch(DATA_DIR + f + '.json').then(r => { if (!r.ok) 
     buildIndex(); ready = true;
     renderHome(); renderSrc(); renderRing(); onGA();
     route(false);
+    /* website: ô tra cứu ở trang chủ web gửi sang ?q=...: điền sẵn ô tìm và mở gợi ý */
+    const q0 = new URLSearchParams(location.search).get('q');
+    if (q0 && cur.v === 'home') { const qi = $('#q-home'); qi.value = q0; qi.focus({ preventScroll: true }); qi.dispatchEvent(new Event('input')); }
   })
   .catch(() => { $('#quick').innerHTML = '<span class="load">Không tải được dữ liệu. Hãy tải lại trang.</span>'; });
 }

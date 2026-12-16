@@ -128,4 +128,71 @@
       else done(false);
     });
   });
+
+  // Ô tra cứu triệu chứng thai kỳ đầu trang chủ: gõ là hiện gợi ý, lấy từ dữ liệu của công cụ tra cứu
+  // (chỉ tải khi bấm vào ô). Chưa có gợi ý thì mở trang công cụ kèm ?q= để tìm tiếp ở đó.
+  var sf = document.getElementById("symForm");
+  if (sf) {
+    var si = sf.querySelector("input"), sbox = document.getElementById("symSug"), sTool = sf.getAttribute("action");
+    var sIdx = null, sLoading = false, sRes = [], sAct = -1, sLv = { 1: "Thường gặp", 2: "Nên đi khám", 3: "Cấp cứu" };
+    var sNorm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9+]+/g, " ").trim(); };
+    var sFind = function (q) {
+      var nq = sNorm(q), out = [];
+      if (!nq || !sIdx) return out;
+      var toks = nq.split(" ").filter(Boolean);
+      sIdx.forEach(function (it) {
+        var sc = 0, all = true;
+        toks.forEach(function (t) { var a = it.n.indexOf(t) >= 0, b = it.syn.indexOf(t) >= 0; if (!a && !b) { all = false; return; } sc += a ? 3 : 2; });
+        if (it.n.indexOf(nq) >= 0) sc += 6; else if (it.syn.indexOf(nq) >= 0) sc += 5;
+        if (it.n.indexOf(nq) === 0) sc += 2;
+        if (!all) sc = sc / 3;
+        if (sc >= 2) out.push({ it: it, sc: sc });
+      });
+      return out.sort(function (a, b) { return b.sc - a.sc; }).slice(0, 6).map(function (x) { return x.it; });
+    };
+    var sClose = function () { sbox.hidden = true; si.setAttribute("aria-expanded", "false"); si.removeAttribute("aria-activedescendant"); sAct = -1; };
+    var sDraw = function () {
+      if (!si.value.trim() || !sIdx) { sClose(); return; }
+      sRes = sFind(si.value);
+      sbox.innerHTML = (sRes.length
+        ? sRes.map(function (t, i) { return '<div role="option" id="symSug-' + i + '" data-i="' + i + '" aria-selected="' + (i === sAct) + '"><span class="dot l' + t.muc + '"></span><span>' + esc(t.ten) + '</span><span class="lvl">' + (sLv[t.muc] || "") + "</span></div>"; }).join("")
+        : '<div class="none">Chưa tìm thấy. Thử gõ từ khác, hoặc xem danh sách bên dưới.</div>')
+        + '<a class="all" href="' + sTool + '">Xem tất cả triệu chứng theo vùng cơ thể →</a>';
+      sbox.hidden = false;
+      si.setAttribute("aria-expanded", "true");
+      if (sAct >= 0) si.setAttribute("aria-activedescendant", "symSug-" + sAct); else si.removeAttribute("aria-activedescendant");
+    };
+    var sLoad = function () {
+      if (sIdx || sLoading) return;
+      sLoading = true;
+      fetch(sf.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        sIdx = d.map(function (t) { return { id: t.id, ten: t.ten, muc: t.muc, n: sNorm(t.ten), syn: sNorm((t.khac || []).join(" | ")) }; });
+        if (document.activeElement === si) sDraw();
+      }).catch(function () { sLoading = false; });
+    };
+    var sGo = function (t) { location.href = sTool + "#tc-" + t.id; };
+    si.addEventListener("focus", function () {
+      sLoad(); sDraw();
+      // Điện thoại: đẩy ô tìm lên sát thanh menu để bàn phím không che mất gợi ý
+      if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) setTimeout(function () {
+        var bar = document.querySelector(".bar"), y = sf.getBoundingClientRect().top + window.pageYOffset - (bar ? bar.offsetHeight : 0) - 10;
+        if (Math.abs(window.pageYOffset - y) > 4) window.scrollTo({ top: y, behavior: "smooth" });
+      }, 250);
+    });
+    si.addEventListener("input", function () { sAct = -1; sLoad(); sDraw(); });
+    si.addEventListener("keydown", function (e) {
+      if (sbox.hidden) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); sAct = Math.min(sAct + 1, sRes.length - 1); sDraw(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sAct = Math.max(sAct - 1, -1); sDraw(); }
+      else if (e.key === "Escape") sClose();
+    });
+    si.addEventListener("blur", function () { setTimeout(sClose, 150); });
+    sbox.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    sbox.addEventListener("click", function (e) { var o = e.target.closest("[data-i]"); if (o) sGo(sRes[+o.dataset.i]); });
+    sf.addEventListener("submit", function (e) {
+      if (!si.value.trim()) { e.preventDefault(); location.href = sTool; return; }
+      var r = sFind(si.value);
+      if (r.length) { e.preventDefault(); sGo(sAct >= 0 && sRes[sAct] ? sRes[sAct] : r[0]); }
+    });
+  }
 })();
