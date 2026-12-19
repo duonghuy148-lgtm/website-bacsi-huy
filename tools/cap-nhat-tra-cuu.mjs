@@ -9,7 +9,9 @@
 //   3. JS và HTML: gộp 3 chiều (gốc, bản web đang có các chỗ "website:", bản mới) bằng git merge-file,
 //      nên các chỗ sửa cho web được giữ. Chỗ nào cả hai bên cùng sửa thì để dấu <<<<<<< ======= >>>>>>>
 //      cho người cập nhật chọn tay.
-//   4. Chép bản mới vào vendor/tra-cuu/me-bau-tra-cuu.html làm gốc cho lần sau.
+//   4. Script nhỏ trong <head> của bản mới (ví dụ đặt data-dt cho <html> trước khi hiện trang) thay vào
+//      giữa hai dòng {# tra-cuu-head: bắt đầu ... #} và {# tra-cuu-head: hết #} của trang .njk.
+//   5. Chép bản mới vào vendor/tra-cuu/me-bau-tra-cuu.html làm gốc cho lần sau.
 // Xem docs/tra-cuu-trieu-chung.md.
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -39,7 +41,9 @@ function tach(html, ten) {
     return m[1];
   };
   const nhung = html.match(/<script type="application\/json" id="du-lieu-nhung">([\s\S]*?)<\/script>/);
+  const head = html.slice(0, Math.max(0, html.indexOf("</head>")));
   return {
+    dau: [...head.matchAll(/<script>[\s\S]*?<\/script>/g)].map((m) => m[0]).join("\n"),
     css: lay(/<style>\n([\s\S]*?)<\/style>/, "<style>"),
     body: lay(/<body[^>]*>\n([\s\S]*?)<script>\n/, "phần HTML giữa <body> và <script>"),
     js: lay(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/, "<script> chính"),
@@ -103,7 +107,23 @@ if (moi.data) {
   bao.push(r.xungDot ? `HTML: ${r.xungDot} chỗ xung đột trong ${PAGE}, cần chọn tay.` : "HTML: gộp xong, không xung đột.");
 }
 
-// 4. Gốc cho lần sau
+// 4. Script đầu trang (trong <head>)
+{
+  const L = readFileSync(PAGE, "utf8").split("\n");
+  const a = L.findIndex((l) => l.startsWith("{# tra-cuu-head: bắt đầu"));
+  const b = L.findIndex((l, i) => i > a && l.startsWith("{# tra-cuu-head: hết"));
+  if (a < 0 || b < 0) {
+    bao.push(moi.dau ? `Script đầu trang: KHÔNG thấy dòng {# tra-cuu-head: ... #} trong ${PAGE}, cần chép tay script trong <head> của bản mới.` : "Script đầu trang: bản mới không có.");
+  } else {
+    const raw = /\{[{%#]/.test(moi.dau);
+    const dau = moi.dau ? (raw ? `{% raw %}${moi.dau}{% endraw %}` : moi.dau).split("\n") : [];
+    const cu = L.slice(a + 1, b).join("\n");
+    writeFileSync(PAGE, [...L.slice(0, a + 1), ...dau, ...L.slice(b)].join("\n"));
+    bao.push(cu === dau.join("\n") ? "Script đầu trang: không đổi." : "Script đầu trang: đã thay theo bản mới.");
+  }
+}
+
+// 5. Gốc cho lần sau
 if (moiPath !== VENDOR) {
   mkdirSync("vendor/tra-cuu", { recursive: true });
   copyFileSync(moiPath, VENDOR);

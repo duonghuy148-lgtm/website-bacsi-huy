@@ -1,9 +1,9 @@
 ---
-# Công cụ "Tra cứu triệu chứng thai kỳ" của bác sĩ (từ artifact Claude cùng tên).
+# Công cụ "Tra cứu triệu chứng thai kỳ" của bác sĩ (từ artifact Claude cùng tên): mang thai, mẹ sau sinh, em bé 0–6 tháng.
 # CSS, JS và dữ liệu ở src/assets/tra-cuu/. Cách cập nhật: docs/tra-cuu-trieu-chung.md
 permalink: /tra-cuu-trieu-chung-thai-ky/
 title: Tra cứu triệu chứng thai kỳ
-description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115. Kèm dấu hiệu nguy hiểm, thông tin từng tuần thai.
+description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng chọn triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115. Kèm dấu hiệu nguy hiểm, thông tin từng tuần thai.
 ---
 {% set zaloHref %}{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}{% endset -%}
 <!DOCTYPE html>
@@ -25,6 +25,9 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,600;0,700;1,500&display=swap">
 <link rel="stylesheet" href="{{ '/assets/tra-cuu/tra-cuu.css' | v }}">
+{# tra-cuu-head: bắt đầu. Script đầu trang của bản gốc (đặt data-dt cho <html> trước khi hiện trang); tools/cap-nhat-tra-cuu.mjs tự thay #}
+<script>(function(){var h='',s='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}try{s=localStorage.getItem('tk-dt')||''}catch(e){}document.documentElement.setAttribute('data-dt',/^(sau-sinh|me-sau-sinh|tc-ss-)/.test(h)?'me':/^(em-be|be-0-6-thang|tc-be-)/.test(h)?'be':/^(mang-thai|thai-ky|tc-)/.test(h)?'thai':(s==='me'||s==='be')?s:'thai')})();</script>
+{# tra-cuu-head: hết #}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MedicalWebPage","name":{{ title | dump | safe }},"description":{{ description | dump | safe }},"url":{{ (site.url + page.url) | dump | safe }},"inLanguage":"vi","author":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ site.url | dump | safe }}}}
 </script>
@@ -52,8 +55,11 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
   <div class="hero band"><div class="wrap grid">
     <div>
       <nav class="crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">›</span><span>Tra cứu triệu chứng thai kỳ</span></nav>
-      <h1>Mẹ đang thấy điều gì trong người?</h1>
-      <p class="lead">Gõ triệu chứng hoặc chọn nhanh bên dưới. Trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115.</p>
+      <div class="dtsw" role="group" aria-label="Bạn đang tra cứu cho ai">
+        <button type="button" data-set-dt="thai" aria-pressed="true">Đang mang thai</button><button type="button" data-set-dt="me" aria-pressed="false">Mẹ sau sinh</button><button type="button" data-set-dt="be" aria-pressed="false">Em bé 0–6 tháng</button>
+      </div>
+      <h1 id="h-home">Mẹ đang thấy điều gì trong người?</h1>
+      <p class="lead" id="lead-home">Gõ triệu chứng hoặc chọn nhanh bên dưới. Trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115.</p>
       <div class="sc">
         <form class="sbox" data-search autocomplete="off">
           <div class="srow">
@@ -64,12 +70,17 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
           <div class="redflag" role="alert" hidden></div>
           <div class="sug" id="sug-home" role="listbox" hidden></div>
         </form>
-        <div class="garow">
+        <div class="garow" data-dt-show="thai">
           <label for="ga-home">Tuổi thai</label>
           <input id="ga-home" class="ga-in" type="text" inputmode="text" placeholder="vd. 20+3" aria-describedby="gi-home">
           <span class="gi" id="gi-home">tuần + ngày</span>
           <button class="btn sm" type="button" data-open-ga="wk">Chọn tuần</button>
           <button class="linkbtn" type="button" data-open-ga="lmp">Tính theo ngày kinh hoặc ngày dự sinh</button>
+        </div>
+        <div class="garow" data-dt-show="me be">
+          <label for="ns-home">Ngày sinh của bé</label>
+          <input id="ns-home" class="ns-in" type="date" aria-describedby="ni-home">
+          <span class="gi" id="ni-home"></span>
         </div>
         <hr>
         <p class="hint">Hay gặp:</p>
@@ -81,6 +92,7 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
 
   <div class="danger band"><div class="wrap">
     <div class="sec-h"><h2>Gọi 115 ngay khi có</h2><a class="call115" href="tel:115"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi 115</a></div>
+    <div data-dt-show="thai">
     <ul class="dgrid compact" data-m="4">
       <li data-chk="co-giat"><a href="#tc-co-giat"><span><b>Co giật, ngất không tỉnh</b></span></a></li>
       <li data-chk="kho-tho:Môi, đầu ngón tay tím"><a href="#tc-kho-tho"><span><b>Khó thở nặng, môi tím</b></span></a></li>
@@ -100,15 +112,57 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
       <li data-chk="go-bung:Thai dưới 37 tuần và có từ 6 cơn"><a href="#tc-go-bung"><span><b>Gò bụng đều trước 37 tuần</b></span></a></li>
       <li data-chk="dau-chan|phu:Chỉ một bên chân sưng"><a href="#tc-dau-chan"><span><b>Sưng đau một bên chân</b></span></a></li>
     </ul>
+    </div>
+    <div data-dt-show="me">
+    <ul class="dgrid compact" data-m="4">
+      <li data-chk="ss-ra-mau:Máu ra rất nhiều|ss-ra-mau:Ra máu kèm choáng"><a href="#tc-ss-ra-mau"><span><b>Chảy máu ồ ạt, máu cục to</b></span></a></li>
+      <li data-chk="ss-kho-tho:Khó thở nặng"><a href="#tc-ss-kho-tho"><span><b>Khó thở nặng, môi tím</b></span></a></li>
+      <li data-chk="ss-kho-tho:Đau ngực kèm choáng"><a href="#tc-ss-kho-tho"><span><b>Đau ngực kèm choáng, vã mồ hôi</b></span></a></li>
+      <li data-chk="ss-dau-dau:Đau đầu đột ngột|ss-dau-dau:Kèm yếu tay chân"><a href="#tc-ss-dau-dau"><span><b>Đau đầu đột ngột dữ dội, co giật</b></span></a></li>
+      <li data-chk="ss-chan:Kèm khó thở đột ngột|ss-kho-tho:Kèm sưng đau một bên chân"><a href="#tc-ss-chan"><span><b>Sưng một bên chân kèm khó thở</b></span></a></li>
+      <li data-chk="ss-tam-trang:Đang có ý định"><a href="#tc-ss-tam-trang"><span><b>Đang định làm hại bản thân hoặc con</b></span></a></li>
+    </ul>
+    <h2 class="h-go">Đi khám ngay, không chờ đến hẹn, khi có</h2>
+    <ul class="dgrid compact go" data-m="3">
+      <li data-chk="ss-sot:Nhiệt độ đo được"><a href="#tc-ss-sot"><span><b>Sốt từ 38°C</b></span></a></li>
+      <li data-chk="ss-ra-mau:Sản dịch có mùi hôi, kèm sốt"><a href="#tc-ss-ra-mau"><span><b>Sản dịch hôi kèm sốt, đau bụng</b></span></a></li>
+      <li data-chk="ss-ra-mau:Máu đỏ tươi"><a href="#tc-ss-ra-mau"><span><b>Máu đỏ tươi ra nhiều trở lại</b></span></a></li>
+      <li data-chk="ss-dau-dau:Đau đầu dữ dội hoặc không đỡ|ss-dau-dau:Kèm nhìn mờ|ss-dau-dau:Huyết áp đo được"><a href="#tc-ss-dau-dau"><span><b>Đau đầu không đỡ, nhìn mờ, huyết áp cao</b></span></a></li>
+      <li data-chk="ss-chan:Chỉ một bên chân"><a href="#tc-ss-chan"><span><b>Sưng đau một bên chân</b></span></a></li>
+      <li data-chk="ss-kho-tho:Khó thở xuất hiện đột ngột|ss-kho-tho:Đau ngực, nhất là"><a href="#tc-ss-kho-tho"><span><b>Khó thở đột ngột, đau ngực</b></span></a></li>
+      <li data-chk="ss-vet-mo:Vết mổ bị hở|ss-vet-mo:Vết mổ chảy mủ"><a href="#tc-ss-vet-mo"><span><b>Vết mổ hở hoặc chảy mủ</b></span></a></li>
+      <li data-chk="ss-tam-trang:Có ý nghĩ làm hại|ss-tam-trang:Nghe, thấy điều"><a href="#tc-ss-tam-trang"><span><b>Có ý nghĩ làm hại bản thân hoặc con</b></span></a></li>
+    </ul>
+    </div>
+    <div data-dt-show="be">
+    <ul class="dgrid compact" data-m="4">
+      <li data-chk="be-kho-tho:Có cơn ngừng thở|be-ho:Sau cơn ho"><a href="#tc-be-kho-tho"><span><b>Ngừng thở, tím tái</b></span></a></li>
+      <li data-chk="be-co-giat:Đang co giật"><a href="#tc-be-co-giat"><span><b>Đang co giật</b></span></a></li>
+      <li data-chk="be-co-giat:Không đánh thức được"><a href="#tc-be-co-giat"><span><b>Mềm nhũn, không đánh thức được</b></span></a></li>
+      <li data-chk="be-vang-da:Bé mềm nhũn"><a href="#tc-be-vang-da"><span><b>Vàng da kèm cứng người, ưỡn lưng</b></span></a></li>
+      <li data-chk="be-sac:Bé không thở được"><a href="#tc-be-sac"><span><b>Hóc, sặc: không thở, không khóc được</b></span></a></li>
+    </ul>
+    <h2 class="h-go">Đưa bé đi khám ngay, không chờ đến hẹn, khi có</h2>
+    <ul class="dgrid compact go" data-m="3">
+      <li data-chk="be-sot:Bé dưới 28 ngày tuổi|be-sot:Bé dưới 3 tháng tuổi"><a href="#tc-be-sot"><span><b>Dưới 3 tháng sốt từ 38°C (dưới 28 ngày: từ 37,5°C)</b></span></a></li>
+      <li data-chk="be-sot:Bé từ 3 đến 6 tháng"><a href="#tc-be-sot"><span><b>3–6 tháng, sốt từ 39°C</b></span></a></li>
+      <li data-chk="be-kho-tho:Thở rên mỗi lần|be-kho-tho:Thở rất nhanh"><a href="#tc-be-kho-tho"><span><b>Thở rên, rút lõm ngực, thở rất nhanh</b></span></a></li>
+      <li data-chk="be-co-giat:Ngủ li bì|be-khoc:Tiếng khóc yếu"><a href="#tc-be-co-giat"><span><b>Li bì, khó đánh thức, khóc yếu</b></span></a></li>
+      <li data-chk="be-vang-da:Vàng da xuất hiện|be-vang-da:Lòng bàn tay"><a href="#tc-be-vang-da"><span><b>Vàng da sớm hoặc vàng tới lòng bàn tay</b></span></a></li>
+      <li data-chk="be-bu-kem:Bé không bú được|be-bu-kem:Không có tã ướt trong 12 giờ"><a href="#tc-be-bu-kem"><span><b>Bỏ bú, 12 giờ không có tã ướt</b></span></a></li>
+      <li data-chk="be-non:Nôn ra dịch màu xanh|be-non:Nôn ra máu"><a href="#tc-be-non"><span><b>Nôn dịch xanh hoặc nôn ra máu</b></span></a></li>
+      <li data-chk="be-da:Ban hoặc chấm đỏ tím|be-sot:Kèm nổi ban"><a href="#tc-be-da"><span><b>Ban đỏ tím không mất khi ấn</b></span></a></li>
+    </ul>
+    </div>
     <a class="btn" href="#nguy-hiem">Xem đủ các dấu hiệu và cách chuẩn bị khi đến viện</a>
   </div></div>
 
   <div class="band"><div class="wrap">
-    <div class="sec-h"><h2>Tra cứu theo vùng cơ thể</h2><p class="mut small"><span class="dot" style="display:inline-block"></span> thường gặp &nbsp; <span class="dot l2" style="display:inline-block"></span> khám trong hôm nay &nbsp; <span class="dot l3" style="display:inline-block"></span> đi khám ngay &nbsp; <span class="dot l4" style="display:inline-block"></span> gọi 115</p></div>
+    <div class="sec-h"><h2 id="h-groups">Tra cứu theo vùng cơ thể</h2><p class="mut small"><span class="dot" style="display:inline-block"></span> thường gặp &nbsp; <span class="dot l2" style="display:inline-block"></span> khám trong hôm nay &nbsp; <span class="dot l3" style="display:inline-block"></span> đi khám ngay &nbsp; <span class="dot l4" style="display:inline-block"></span> gọi 115</p></div>
     <div class="ggrid" id="groups"></div>
   </div></div>
 
-  <div class="band bs-band"><div class="wrap">
+  <div class="band bs-band" data-dt-show="thai me"><div class="wrap">
     <div class="bs-card">
       <div>
         <div class="bs-who"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }} · {{ site.department }}, {{ site.hospital }}</small></span></div>
@@ -124,9 +178,14 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
     </div>
   </div></div>
 
-  <div class="band alt"><div class="wrap">
+  <div class="band alt" data-dt-show="thai"><div class="wrap">
     <div class="sec-h"><h2>Các mốc khám thai quan trọng</h2><a href="#bai-lich-kham">Xem giải thích từng mốc</a></div>
     <div class="tl" id="tl-home"></div>
+  </div></div>
+
+  <div class="band alt" id="pnc-band" data-dt-show="me be"><div class="wrap">
+    <div class="sec-h"><h2>Lịch khám sau sinh cho mẹ và bé</h2><a href="#nguon-who22">Theo WHO 2022</a></div>
+    <div id="pnc"></div>
   </div></div>
 </section>
 
@@ -141,17 +200,22 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
       <div class="redflag" role="alert" hidden></div>
       <div class="sug" id="sug-tc" role="listbox" hidden></div>
     </form>
-    <div class="garow"><label for="ga-tc">Tuổi thai</label><input id="ga-tc" class="ga-in" type="text" placeholder="vd. 20+3"><button class="btn sm" type="button" data-open-ga="wk">Chọn tuần</button><button class="linkbtn" type="button" data-open-ga="lmp">Tính theo ngày</button></div>
+    <div class="garow" data-dt-show="thai"><label for="ga-tc">Tuổi thai</label><input id="ga-tc" class="ga-in" type="text" placeholder="vd. 20+3"><button class="btn sm" type="button" data-open-ga="wk">Chọn tuần</button><button class="linkbtn" type="button" data-open-ga="lmp">Tính theo ngày</button></div>
+    <div class="garow" data-dt-show="me be"><label for="ns-tc">Ngày sinh của bé</label><input id="ns-tc" class="ns-in" type="date"></div>
   </div>
   <div id="tc-body"></div>
 </div></div><div class="tcbar" id="tcbar" hidden aria-hidden="true"></div></section>
 
 <!-- NGUY HIỂM -->
 <section id="v-nguy" class="view" hidden><div class="band"><div class="wrap">
-  <h1>Dấu hiệu nguy hiểm khi mang thai</h1>
-  <p class="lead" style="max-width:70ch">Nếu có một trong các dấu hiệu dưới đây, đừng chờ đến lần khám tiếp theo. Nhóm đầu: gọi 115 ngay. Nhóm sau: đến ngay khoa sản hoặc khoa cấp cứu gần nhất, nhờ người đưa đi.</p>
+  <div class="dtsw light" role="group" aria-label="Dấu hiệu nguy hiểm cho ai">
+    <button type="button" data-set-dt="thai" aria-pressed="true">Đang mang thai</button><button type="button" data-set-dt="me" aria-pressed="false">Mẹ sau sinh</button><button type="button" data-set-dt="be" aria-pressed="false">Em bé 0–6 tháng</button>
+  </div>
+  <h1 id="nguy-h1">Dấu hiệu nguy hiểm khi mang thai</h1>
+  <p class="lead" id="nguy-lead" style="max-width:70ch">Nếu có một trong các dấu hiệu dưới đây, đừng chờ đến lần khám tiếp theo. Nhóm đầu: gọi 115 ngay. Nhóm sau: đến ngay khoa sản hoặc khoa cấp cứu gần nhất, nhờ người đưa đi.</p>
   <div class="two">
     <div>
+      <div data-dt-show="thai">
       <h2>Gọi 115 ngay</h2>
       <ul class="dlist" data-m="4">
         <li data-chk="co-giat"><b>Co giật hoặc ngất không tỉnh</b>Đặt người bệnh nằm nghiêng. <a href="#tc-co-giat">Xem cách xử trí</a></li>
@@ -181,13 +245,73 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
         <li data-chk="nga:từ 20 tuần|nga:Ra máu, ra nước, đau bụng"><b>Té ngã, va đập vào bụng</b>Từ tuần 20, kể cả khi thấy bình thường; hoặc khi có đau bụng, ra máu, ra nước. <a href="#tc-nga">Kiểm tra</a></li>
         <li data-chk="tam-trang:Có ý nghĩ làm hại|met-moi:Kiệt sức bất thường"><b>Có ý nghĩ làm hại bản thân hoặc em bé</b>Hoặc mệt kiệt sức bất thường. Đừng ở một mình. <a href="#tc-tam-trang">Xem hỗ trợ</a></li>
       </ul>
-      <h2 style="margin-top:28px">Sau sinh, trong năm đầu</h2>
-      <ul class="dlist">
-        <li><b>Chảy máu nhiều</b>Thấm ướt một băng vệ sinh trong khoảng 1 giờ, ra cục máu lớn.</li>
-        <li><b>Sản dịch hôi, sốt từ 38°C</b></li>
-        <li><b>Đau đầu không hết, nhìn mờ, khó thở, đau ngực</b>Tiền sản giật vẫn có thể xảy ra sau sinh.</li>
-        <li><b>Sưng đau một bên chân, buồn bã nặng, ý nghĩ làm hại bản thân hoặc em bé</b></li>
+      <div class="card" style="margin-top:28px">
+        <h2 style="font-size:20px">Đã sinh em bé?</h2>
+        <p>Sau sinh, mẹ và bé có những dấu hiệu nguy hiểm riêng. Tiền sản giật và cục máu đông vẫn có thể xảy ra trong những tuần đầu sau sinh.</p>
+        <div class="qact"><button class="btn" type="button" data-set-dt="me">Dấu hiệu nguy hiểm sau sinh</button><button class="btn" type="button" data-set-dt="be">Dấu hiệu nguy hiểm ở bé</button></div>
+      </div>
+      </div>
+      <div data-dt-show="me">
+      <h2>Gọi 115 ngay</h2>
+      <ul class="dlist" data-m="4">
+        <li data-chk="ss-ra-mau:Máu ra rất nhiều|ss-ra-mau:Ra máu kèm choáng|ss-dau-bung:Kèm ra máu nhiều"><b>Chảy máu ồ ạt hoặc ra máu kèm choáng</b>Thấm ướt một băng vệ sinh trong khoảng 1 giờ hoặc nhanh hơn, ra cục máu to bằng quả trứng, vã mồ hôi, tim đập nhanh. <a href="#tc-ss-ra-mau">Kiểm tra</a></li>
+        <li data-chk="ss-kho-tho:Khó thở nặng"><b>Khó thở nặng</b>Môi tím, nói không thành câu, hoặc kèm đau ngực dữ dội, ho ra máu. <a href="#tc-ss-kho-tho">Kiểm tra</a></li>
+        <li data-chk="ss-kho-tho:Đau ngực kèm choáng"><b>Đau ngực kèm choáng, vã mồ hôi</b><a href="#tc-ss-kho-tho">Kiểm tra</a></li>
+        <li data-chk="ss-chan:Kèm khó thở đột ngột|ss-kho-tho:Kèm sưng đau một bên chân"><b>Sưng đau một bên chân kèm khó thở, đau ngực</b>Có thể cục máu đông đã lên phổi. <a href="#tc-ss-chan">Kiểm tra</a></li>
+        <li data-chk="ss-dau-dau:Đau đầu đột ngột"><b>Đau đầu đột ngột, dữ dội nhất từ trước tới nay</b><a href="#tc-ss-dau-dau">Kiểm tra</a></li>
+        <li data-chk="ss-dau-dau:Kèm yếu tay chân"><b>Co giật, yếu tay chân, méo miệng, nói khó, lơ mơ</b>Đặt người bệnh nằm nghiêng. <a href="#tc-ss-dau-dau">Kiểm tra</a></li>
+        <li data-chk="ss-sot:Kèm khó thở, thở nhanh"><b>Sốt kèm thở nhanh, lơ mơ, da lạnh tái hoặc nổi bông</b>Có thể là nhiễm khuẩn nặng. <a href="#tc-ss-sot">Kiểm tra</a></li>
+        <li data-chk="ss-tao-bon:Đi ngoài ra máu nhiều"><b>Đi ngoài ra máu nhiều, hoặc phân đen kèm choáng</b><a href="#tc-ss-tao-bon">Kiểm tra</a></li>
+        <li data-chk="ss-tam-trang:Đang có ý định"><b>Đang có ý định làm hại bản thân hoặc em bé</b>Đừng ở một mình, nhờ người ở cạnh trông bé. <a href="#tc-ss-tam-trang">Xem hỗ trợ</a></li>
       </ul>
+      <h2 style="margin-top:28px">Đi khám ngay</h2>
+      <ul class="dlist" data-m="3">
+        <li data-chk="ss-sot:Nhiệt độ đo được|ss-sot:Rét run"><b>Sốt từ 38°C</b>Nhất là kèm rét run, sản dịch hôi, đau bụng dưới, vết mổ hoặc vết khâu sưng đỏ. <a href="#tc-ss-sot">Kiểm tra</a></li>
+        <li data-chk="ss-ra-mau:Máu đỏ tươi"><b>Máu đỏ tươi ra nhiều trở lại sau khi đã ít đi</b><a href="#tc-ss-ra-mau">Kiểm tra</a></li>
+        <li data-chk="ss-ra-mau:Sản dịch có mùi hôi, kèm sốt"><b>Sản dịch hôi kèm sốt, ớn lạnh hoặc đau bụng dưới</b><a href="#tc-ss-ra-mau">Kiểm tra</a></li>
+        <li data-chk="ss-dau-bung:Đau bụng dữ dội"><b>Đau bụng dữ dội, đau liên tục không giảm</b><a href="#tc-ss-dau-bung">Kiểm tra</a></li>
+        <li data-chk="ss-dau-dau:Đau đầu dữ dội hoặc không đỡ|ss-dau-dau:Kèm nhìn mờ|ss-dau-dau:Huyết áp đo được|ss-dau-dau:Kèm phù đột ngột"><b>Đau đầu không đỡ, nhìn mờ, huyết áp từ 140/90 mmHg</b>Tiền sản giật vẫn có thể xảy ra sau sinh. <a href="#tc-ss-dau-dau">Kiểm tra</a></li>
+        <li data-chk="ss-kho-tho:Khó thở xuất hiện đột ngột|ss-kho-tho:Đau ngực, nhất là|ss-kho-tho:Tim đập rất nhanh|ss-kho-tho:Đã ngất"><b>Khó thở đột ngột, đau ngực, tim đập rất nhanh, đã ngất</b><a href="#tc-ss-kho-tho">Kiểm tra</a></li>
+        <li data-chk="ss-chan:Chỉ một bên chân"><b>Sưng, đỏ, đau một bên chân hoặc tay</b><a href="#tc-ss-chan">Kiểm tra</a></li>
+        <li data-chk="ss-vet-mo:Vết mổ bị hở|ss-vet-mo:Vết mổ chảy mủ|ss-vet-mo:Vết mổ chảy máu"><b>Vết mổ hở, chảy mủ hoặc chảy máu không cầm</b><a href="#tc-ss-vet-mo">Kiểm tra</a></li>
+        <li data-chk="ss-vet-khau:Đau dữ dội, sưng căng"><b>Vết khâu đau dữ dội, sưng căng to nhanh</b><a href="#tc-ss-vet-khau">Kiểm tra</a></li>
+        <li data-chk="ss-tieu:Không đi tiểu được"><b>Không đi tiểu được trên 6 giờ</b><a href="#tc-ss-tieu">Kiểm tra</a></li>
+        <li data-chk="ss-tam-trang:Có ý nghĩ làm hại|ss-tam-trang:Nghe, thấy điều|ss-tam-trang:Đột ngột mệt lả"><b>Có ý nghĩ làm hại bản thân hoặc em bé</b>Hoặc nghe, thấy điều người khác không thấy, kiệt sức đột ngột. Đừng ở một mình. <a href="#tc-ss-tam-trang">Xem hỗ trợ</a></li>
+      </ul>
+      </div>
+      <div data-dt-show="be">
+      <h2>Gọi 115 ngay</h2>
+      <ul class="dlist" data-m="4">
+        <li data-chk="be-kho-tho:Có cơn ngừng thở|be-ho:Sau cơn ho"><b>Ngừng thở, tím tái hoặc xám</b>Cơn ngừng thở trên 10 giây, môi, lưỡi, da tím tái hoặc xám, kể cả sau cơn ho. <a href="#tc-be-kho-tho">Kiểm tra</a></li>
+        <li data-chk="be-co-giat:Đang co giật"><b>Đang co giật</b>Giật tay chân không dừng khi giữ nhẹ. Đặt bé nằm nghiêng trên mặt phẳng, không cho gì vào miệng. <a href="#tc-be-co-giat">Xem cách xử trí</a></li>
+        <li data-chk="be-co-giat:Không đánh thức được"><b>Mềm nhũn, không đánh thức được</b>Không phản ứng khi chạm vào. <a href="#tc-be-co-giat">Kiểm tra</a></li>
+        <li data-chk="be-vang-da:Bé mềm nhũn"><b>Vàng da kèm mềm nhũn hoặc cứng người, ưỡn cong lưng</b><a href="#tc-be-vang-da">Kiểm tra</a></li>
+        <li data-chk="be-sac:Bé không thở được"><b>Hóc, sặc: bé không thở, không khóc, không ho được</b>Nhờ người gọi 115, đồng thời vỗ lưng, ấn ngực ngay. <a href="#tc-be-sac">Xem cách sơ cứu</a></li>
+        <li data-chk="be-da:Sưng môi"><b>Sưng môi, lưỡi hoặc họng kèm khó thở, khó nuốt</b>Có thể là sốc phản vệ. <a href="#tc-be-da">Kiểm tra</a></li>
+      </ul>
+      <h2 style="margin-top:28px">Đưa bé đi khám ngay</h2>
+      <ul class="dlist" data-m="3">
+        <li data-chk="be-sot:Bé dưới 28 ngày tuổi"><b>Bé dưới 28 ngày tuổi, nhiệt độ ở nách từ 37,5°C</b>Đã nới bớt quần áo, đo lại sau 15 phút vẫn vậy. <a href="#tc-be-sot">Kiểm tra</a></li>
+        <li data-chk="be-sot:Bé dưới 3 tháng tuổi"><b>Bé dưới 3 tháng tuổi, sốt từ 38°C</b>Ở tuổi này, sốt có thể là dấu hiệu nhiễm khuẩn nặng dù bé trông vẫn ổn. <a href="#tc-be-sot">Kiểm tra</a></li>
+        <li data-chk="be-sot:Bé từ 3 đến 6 tháng"><b>Bé 3–6 tháng tuổi, sốt từ 39°C</b><a href="#tc-be-sot">Kiểm tra</a></li>
+        <li data-chk="be-sot:Nhiệt độ dưới 36°C"><b>Thân nhiệt dưới 36°C</b>Người lạnh hoặc run dù đã ủ ấm. <a href="#tc-be-sot">Kiểm tra</a></li>
+        <li data-chk="be-kho-tho:Thở rên mỗi lần|be-kho-tho:Thở rất nhanh|be-kho-tho:Tiếng thở rít"><b>Thở rên, rút lõm lồng ngực, thở từ 60 lần mỗi phút, thở rít</b><a href="#tc-be-kho-tho">Kiểm tra</a></li>
+        <li data-chk="be-kho-tho:Da tái, nổi bông|be-sot:Da tái nhợt"><b>Da tái nhợt, nổi bông, sờ thấy lạnh</b><a href="#tc-be-kho-tho">Kiểm tra</a></li>
+        <li data-chk="be-co-giat:Ngủ li bì|be-sot:Bé li bì"><b>Li bì, khó đánh thức, không tự thức dậy bú</b><a href="#tc-be-co-giat">Kiểm tra</a></li>
+        <li data-chk="be-khoc:Tiếng khóc yếu"><b>Khóc yếu, rên, khóc thét the thé khác hẳn mọi ngày</b><a href="#tc-be-khoc">Kiểm tra</a></li>
+        <li data-chk="be-co-giat:Vừa co giật xong"><b>Vừa co giật xong, dù bé đã tỉnh lại</b><a href="#tc-be-co-giat">Kiểm tra</a></li>
+        <li data-chk="be-sot:Thóp phồng|be-co-giat:Thóp phồng"><b>Thóp phồng căng, cổ cứng</b><a href="#tc-be-sot">Kiểm tra</a></li>
+        <li data-chk="be-da:Ban hoặc chấm đỏ tím|be-sot:Kèm nổi ban"><b>Ban hoặc chấm đỏ tím không mất màu khi ấn ly thủy tinh lên</b><a href="#tc-be-da">Kiểm tra</a></li>
+        <li data-chk="be-da:Bầm tím"><b>Chảy máu hoặc bầm tím ở bất cứ chỗ nào không rõ lý do</b><a href="#tc-be-da">Kiểm tra</a></li>
+        <li data-chk="be-vang-da:Vàng da xuất hiện|be-vang-da:Lòng bàn tay|be-vang-da:Bé ngủ li bì"><b>Vàng da trong 24 giờ đầu, hoặc vàng tới lòng bàn tay, bàn chân</b>Hoặc vàng da kèm li bì, bú kém. <a href="#tc-be-vang-da">Kiểm tra</a></li>
+        <li data-chk="be-bu-kem:Bé không bú được|be-bu-kem:Không có tã ướt trong 12 giờ|be-bu-kem:Thóp lõm"><b>Bỏ bú, không có tã ướt trong 12 giờ</b>Thóp lõm, mắt trũng, bé lả. <a href="#tc-be-bu-kem">Kiểm tra</a></li>
+        <li data-chk="be-non:Nôn ra dịch màu xanh|be-non:Nôn ra máu|be-non:Bụng chướng căng"><b>Nôn dịch xanh, nôn ra máu, bụng chướng căng</b><a href="#tc-be-non">Kiểm tra</a></li>
+        <li data-chk="be-tieu-chay:Phân nhầy máu như mứt dâu|be-khoc:Khóc thét từng cơn"><b>Khóc thét từng cơn, phân nhầy máu như mứt dâu</b><a href="#tc-be-khoc">Kiểm tra</a></li>
+        <li data-chk="be-ron:Đỏ, sưng lan rộng|be-ron:Rốn có mủ"><b>Rốn có mủ, đỏ sưng lan ra da bụng</b><a href="#tc-be-ron">Kiểm tra</a></li>
+        <li data-chk="be-mat:Bé dưới 4 tuần"><b>Bé dưới 4 tuần tuổi, mắt đỏ, sưng mí, có mủ</b><a href="#tc-be-mat">Kiểm tra</a></li>
+        <li data-chk="be-sac:Phải vỗ lưng"><b>Đã phải vỗ lưng, ấn ngực mới hết hóc, dù bé đã ổn</b><a href="#tc-be-sac">Kiểm tra</a></li>
+      </ul>
+      </div>
     </div>
     <div>
       <div class="card" style="margin-bottom:16px">
@@ -195,13 +319,14 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
         <div class="callrow"><a class="big115" href="tel:115">115</a><span>Cấp cứu y tế</span></div>
         <div class="callrow" style="margin-top:8px"><a class="big115" style="font-size:28px" href="tel:113">113</a><span>Công an, khi bị bạo lực hoặc nguy hiểm</span></div>
         <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-        <label for="sdt">Số điện thoại nơi bạn khám thai</label>
+        <label for="sdt"><span data-dt-show="thai">Số điện thoại nơi bạn khám thai</span><span data-dt-show="me be">Số điện thoại bác sĩ hoặc nơi khám của mẹ và bé</span></label>
         <p class="mut small" style="margin:4px 0 8px">Lưu trên máy này để hiện ra khi bạn cần gọi.</p>
         <div class="phone"><input id="sdt" type="tel" inputmode="tel" placeholder="Nhập số của bác sĩ hoặc bệnh viện"><button class="btn pri" type="button" id="sdtSave">Lưu</button></div>
         <p class="mut small" id="sdtMsg" style="margin:6px 0 0"></p>
       </div>
       <div class="card">
         <h2>Khi đến viện</h2>
+        <div data-dt-show="thai">
         <ul>
           <li>Nói rõ bạn đang mang thai bao nhiêu tuần, hoặc mới sinh trong vòng 1 năm.</li>
           <li>Mang theo sổ khám thai, kết quả siêu âm, xét nghiệm, thuốc đang dùng.</li>
@@ -209,6 +334,25 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
           <li>Kể rõ triệu chứng bắt đầu lúc nào, nặng lên ra sao.</li>
         </ul>
         <p class="srcs" style="margin-top:12px"><a href="#nguon-cdcHH">CDC Hear Her</a><a href="#nguon-whoPCPNC">WHO</a><a href="#nguon-nhsHelp">NHS</a></p>
+        </div>
+        <div data-dt-show="me">
+        <ul>
+          <li>Nói rõ bạn mới sinh được bao nhiêu ngày, sinh thường hay sinh mổ, có biến chứng gì khi sinh.</li>
+          <li>Mang theo giấy ra viện, sổ khám thai và thuốc đang dùng.</li>
+          <li>Nói với bác sĩ nếu đang cho con bú, để được chọn thuốc phù hợp.</li>
+          <li>Không tự lái xe khi chảy máu, choáng hoặc đau nhiều; nhờ người đưa đi và nhờ người trông bé.</li>
+        </ul>
+        <p class="srcs" style="margin-top:12px"><a href="#nguon-cdcHH">CDC Hear Her</a><a href="#nguon-who22">WHO</a><a href="#nguon-nhsAfter">NHS</a></p>
+        </div>
+        <div data-dt-show="be">
+        <ul>
+          <li>Nói rõ bé bao nhiêu ngày tuổi, sinh đủ tháng hay sinh non, cân nặng lúc sinh.</li>
+          <li>Mang theo sổ tiêm chủng, giấy ra viện của bé và thuốc bé đang dùng.</li>
+          <li>Nên có hai người: một người lái xe, một người ôm và theo dõi bé.</li>
+          <li>Ghi lại nhiệt độ, số cữ bú, số tã ướt và giờ bắt đầu có dấu hiệu để kể với bác sĩ.</li>
+        </ul>
+        <p class="srcs" style="margin-top:12px"><a href="#nguon-nhsUrgent">NHS</a><a href="#nguon-whoIMCI">WHO</a><a href="#nguon-byt4128">Bộ Y tế</a></p>
+        </div>
       </div>
     </div>
   </div>
@@ -247,8 +391,8 @@ description: Mẹ bầu chọn triệu chứng, trả lời vài câu Có/Không
 </main>
 
 <footer><div class="wrap">
-  <p><b>Lưu ý quan trọng.</b> Trang này cung cấp thông tin tham khảo cho phụ nữ mang thai, không thay thế việc khám, chẩn đoán và điều trị của bác sĩ. Kết quả kiểm tra chỉ là gợi ý mức độ cần đi khám, không phải chẩn đoán. Khi lo lắng, hãy đi khám. Khi có dấu hiệu nguy hiểm, gọi <a href="tel:115">115</a> hoặc đến bệnh viện gần nhất.</p>
-  <p>Dữ liệu bạn nhập (tuổi thai, số điện thoại, bộ đếm) chỉ lưu trên trình duyệt của máy này.</p>
+  <p><b>Lưu ý quan trọng.</b> Trang này cung cấp thông tin tham khảo cho phụ nữ mang thai, mẹ sau sinh và cha mẹ có con dưới 6 tháng, không thay thế việc khám, chẩn đoán và điều trị của bác sĩ. Kết quả kiểm tra chỉ là gợi ý mức độ cần đi khám, không phải chẩn đoán. Khi lo lắng, hãy đi khám. Khi có dấu hiệu nguy hiểm, gọi <a href="tel:115">115</a> hoặc đến bệnh viện gần nhất.</p>
+  <p>Dữ liệu bạn nhập (tuổi thai, ngày sinh của bé, số điện thoại, bộ đếm) chỉ lưu trên trình duyệt của máy này.</p>
   <div class="ft-doc">
     <div>
       <a class="brand" href="/"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }}</small></span></a>

@@ -15,6 +15,7 @@ const fmt = n => Number(n).toLocaleString('vi-VN');
 const LH = document.body.dataset;
 const DATA_DIR = LH.data || 'data/';
 const TT = document.title || 'Tra cứu triệu chứng thai kỳ';
+const SUF = TT.includes(' | ') ? TT.slice(TT.indexOf(' | ')) : '';
 const TEN = LH.ten || 'Mẹ bầu tra cứu';
 const bsLinks = () => (LH.zalo ? '<a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>' : '') + (LH.datLich ? '<a href="' + esc(LH.datLich) + '">Đăng ký khám</a>' : '');
 const D = { tc: [], tuan: [], tv: [], nhom: [], nguon: [], gd: [], chung: null };
@@ -26,6 +27,22 @@ const LV = {
   2: { s: 'Khám trong hôm nay', t: 'Nên khám trong hôm nay', a: 'Gọi bác sĩ hoặc nơi bạn khám thai để được khám trong hôm nay, chậm nhất trong 24 giờ. Không tự dùng thuốc. Nếu triệu chứng nặng lên, hãy đi khám ngay.' },
   3: { s: 'Đi khám ngay', t: 'Đi khám ngay', a: 'Đến ngay khoa sản hoặc khoa cấp cứu của bệnh viện gần nhất, không chờ đến lịch hẹn. Nhờ người đưa đi, không tự lái xe. Mang theo sổ khám thai và nói rõ bạn đang mang thai bao nhiêu tuần. Nếu không có ai đưa đi, hoặc nặng lên trên đường, hãy gọi 115.' },
   4: { s: 'Gọi 115', t: 'Gọi 115 ngay', a: 'Gọi 115 ngay và nói rõ bạn đang mang thai bao nhiêu tuần. Không ở một mình, nhờ người ở cạnh. Chuẩn bị sổ khám thai.' }
+};
+// Lời khuyên theo mức cho mẹ sau sinh và em bé (cùng 4 mức với khi mang thai).
+const LVD = {
+  thai: LV,
+  me: {
+    1: { s: 'Thường gặp', t: 'Thường gặp: có thể theo dõi tại nhà', a: 'Thử các cách chăm sóc bên dưới và kể với bác sĩ ở lần khám sau sinh. Nếu xuất hiện thêm dấu hiệu trong danh sách câu hỏi, hãy đi khám.' },
+    2: { s: 'Khám trong hôm nay', t: 'Nên khám trong hôm nay', a: 'Gọi bác sĩ hoặc nơi bạn sinh để được khám trong hôm nay, chậm nhất trong 24 giờ. Hỏi bác sĩ trước khi dùng thuốc, nhất là khi đang cho con bú. Nếu triệu chứng nặng lên, hãy đi khám ngay.' },
+    3: { s: 'Đi khám ngay', t: 'Đi khám ngay', a: 'Đến ngay khoa sản hoặc khoa cấp cứu của bệnh viện gần nhất, không chờ đến lịch hẹn. Nhờ người đưa đi, không tự lái xe. Nói rõ bạn mới sinh được bao nhiêu ngày, sinh thường hay sinh mổ, mang theo giấy ra viện. Nếu không có ai đưa đi, hoặc nặng lên trên đường, hãy gọi 115.' },
+    4: { s: 'Gọi 115', t: 'Gọi 115 ngay', a: 'Gọi 115 ngay và nói rõ bạn mới sinh được bao nhiêu ngày. Không ở một mình, nhờ người ở cạnh trông em bé. Chuẩn bị giấy ra viện.' }
+  },
+  be: {
+    1: { s: 'Thường gặp', t: 'Thường gặp: có thể theo dõi tại nhà', a: 'Thử các cách chăm sóc bên dưới và theo dõi bé. Kể với bác sĩ ở lần khám hoặc lần tiêm chủng tới. Nếu bé có thêm dấu hiệu trong danh sách câu hỏi, hãy đưa bé đi khám.' },
+    2: { s: 'Khám trong hôm nay', t: 'Nên cho bé khám trong hôm nay', a: 'Gọi bác sĩ hoặc đưa bé đến cơ sở y tế để được khám trong hôm nay, chậm nhất trong 24 giờ. Hỏi bác sĩ trước khi cho bé dùng bất kỳ thuốc nào. Nếu bé mệt hơn hoặc có dấu hiệu mới, hãy đưa bé đi khám ngay.' },
+    3: { s: 'Đi khám ngay', t: 'Đưa bé đi khám ngay', a: 'Đưa bé đến ngay khoa nhi hoặc khoa cấp cứu của bệnh viện gần nhất, không chờ đến lịch hẹn. Nên có một người lái xe, một người ôm và theo dõi bé. Nói rõ bé bao nhiêu ngày tuổi, sinh đủ tháng hay non, mang theo sổ tiêm chủng. Nếu bé nặng lên trên đường, hãy gọi 115.' },
+    4: { s: 'Gọi 115', t: 'Gọi 115 ngay', a: 'Gọi 115 ngay, nói rõ bé bao nhiêu ngày tuổi và làm theo hướng dẫn của nhân viên 115 qua điện thoại. Luôn có người ở cạnh bé.' }
+  }
 };
 const QTAG = { 2: 'Khám trong hôm nay', 3: 'Đi khám ngay', 4: 'Gọi 115' };
 const NHOM_TC = [
@@ -51,6 +68,42 @@ const MOC = [
   { t: 'Bàn về khởi phát chuyển dạ', n: 'từ 41 tuần', a: 41, b: 42, s: 'nice207' }
 ];
 const WHO8 = [12, 20, 26, 30, 34, 36, 38, 40];
+/* ---------- đối tượng tra cứu: mang thai (thai), mẹ sau sinh (me), em bé 0–6 tháng (be) ---------- */
+const DTS = ['thai', 'me', 'be'];
+const AUD = { 'mang-thai': 'thai', 'sau-sinh': 'me', 'em-be': 'be', 'thai-ky': 'thai', 'me-sau-sinh': 'me', 'be-0-6-thang': 'be' }, AUDH = { thai: 'mang-thai', me: 'sau-sinh', be: 'em-be' };
+const SEC = { thai: 'Mang thai', me: 'Mẹ sau sinh', be: 'Em bé 0–6 tháng' };
+const APPT = { thai: 'Tra cứu triệu chứng thai kỳ', me: 'Tra cứu sau sinh', be: 'Tra cứu triệu chứng ở bé' };
+for (const k in APPT) APPT[k] += SUF; /* website: tiêu đề tab kèm " | tên bác sĩ" như tiêu đề trang */
+const QUICK_DT = {
+  thai: QUICK,
+  me: ['ss-ra-mau', 'ss-sot', 'ss-vu', 'ss-it-sua', 'ss-dau-ti', 'ss-dau-bung', 'ss-vet-mo', 'ss-vet-khau', 'ss-tam-trang', 'ss-dau-dau'],
+  be: ['be-sot', 'be-vang-da', 'be-bu-kem', 'be-non', 'be-khoc', 'be-kho-tho', 'be-sac', 'be-ron', 'be-da']
+};
+const NHOM_DT = {
+  thai: NHOM_TC,
+  me: [['ss-sinh-duc', 'Ra máu, sản dịch, bụng, vết khâu, vết mổ'], ['ss-vu', 'Vú, đầu vú và sữa mẹ'], ['ss-tim', 'Đầu, huyết áp, tim phổi, chân'], ['ss-toan-than', 'Sốt, cảm xúc, mệt mỏi, chóng mặt'], ['ss-tieu', 'Tiểu tiện, đại tiện, nôn']],
+  be: [['be-an', 'Bú, nôn trớ, đi ngoài'], ['be-da', 'Da, vàng da, rốn'], ['be-than-kinh', 'Khóc, ngủ, co giật'], ['be-sot', 'Sốt, thân nhiệt'], ['be-tho', 'Thở, ho, sặc sữa'], ['be-mat-mieng', 'Mắt, miệng']]
+};
+const HERO = {
+  thai: { h: 'Mẹ đang thấy điều gì trong người?', l: 'Gõ triệu chứng hoặc chọn nhanh bên dưới. Trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115.', p: 'Ví dụ: ra máu, đau bụng, ngứa…', g: 'Tra cứu theo vùng cơ thể' },
+  me: { h: 'Sau sinh, mẹ đang thấy điều gì?', l: 'Dành cho mẹ trong năm đầu sau sinh, nhất là 6 tuần đầu. Gõ triệu chứng hoặc chọn nhanh bên dưới, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115.', p: 'Ví dụ: sản dịch, sốt, tắc sữa…', g: 'Tra cứu sau sinh theo vùng cơ thể' },
+  be: { h: 'Bé đang có dấu hiệu gì?', l: 'Dành cho bé từ lúc mới sinh đến 6 tháng tuổi. Gõ dấu hiệu hoặc chọn nhanh bên dưới, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, cho bé khám trong hôm nay, đưa bé đi khám ngay hay gọi 115.', p: 'Ví dụ: sốt, vàng da, nôn trớ…', g: 'Tra cứu theo dấu hiệu của bé' }
+};
+const NGUY = {
+  thai: { h: 'Dấu hiệu nguy hiểm khi mang thai', l: 'Nếu có một trong các dấu hiệu dưới đây, đừng chờ đến lần khám tiếp theo. Nhóm đầu: gọi 115 ngay. Nhóm sau: đến ngay khoa sản hoặc khoa cấp cứu gần nhất, nhờ người đưa đi.' },
+  me: { h: 'Dấu hiệu nguy hiểm sau sinh', l: 'Trong năm đầu sau sinh, nhất là 6 tuần đầu, nếu có một trong các dấu hiệu dưới đây, đừng chờ đến lần khám tiếp theo. Nhóm đầu: gọi 115 ngay. Nhóm sau: đến ngay khoa sản hoặc khoa cấp cứu gần nhất, nhờ người đưa đi.' },
+  be: { h: 'Dấu hiệu nguy hiểm ở bé 0–6 tháng', l: 'Nếu bé có một trong các dấu hiệu dưới đây, đừng chờ đến lịch khám hay lịch tiêm. Nhóm đầu: gọi 115 ngay. Nhóm sau: đưa bé đến ngay khoa nhi hoặc khoa cấp cứu gần nhất.' }
+};
+// Lịch tiếp xúc sau sinh tối thiểu theo WHO 2022 (a, b: số ngày sau sinh, khoảng [a, b)).
+const PNC = [
+  { a: 0, b: 2, t: '24 giờ đầu', n: 'Ở lại cơ sở y tế ít nhất 24 giờ sau sinh thường. Mẹ được theo dõi ra máu, huyết áp; bé được theo dõi bú, thở, thân nhiệt.' },
+  { a: 2, b: 4, t: 'Ngày thứ 3 (48–72 giờ)', n: 'Kiểm tra vàng da, bú, rốn của bé; ra máu, vết khâu hoặc vết mổ, huyết áp của mẹ.' },
+  { a: 7, b: 15, t: 'Ngày 7–14', n: 'Cân nặng, vàng da, việc cho con bú; sức khỏe và tâm trạng của mẹ.' },
+  { a: 35, b: 49, t: 'Khoảng 6 tuần', n: 'Khám sau sinh cho mẹ, tư vấn tránh thai; kiểm tra sự phát triển của bé.' }
+];
+const ROOT = document.documentElement;
+let DT = (() => { const h = decodeURIComponent(location.hash.slice(1)), s = store.get('tk-dt'); return /^(sau-sinh|tc-ss-)/.test(h) ? 'me' : /^(em-be|tc-be-)/.test(h) ? 'be' : /^(mang-thai|tc-)/.test(h) ? 'thai' : DTS.includes(s) ? s : 'thai'; })();
+ROOT.dataset.dt = DT;
 
 /* ---------- tuổi thai ---------- */
 const DAY = 864e5;
@@ -69,6 +122,51 @@ function ga() {
 }
 const okGA = g => g && !g.bad;
 const tri = w => (w < 14 ? 1 : w < 28 ? 2 : 3);
+/* ---------- ngày sinh của bé: số ngày sau sinh của mẹ, số ngày tuổi của bé ---------- */
+const AGEMAX = { me: 366, be: 184 };
+function bAge() {
+  const b = parseYMD(store.get('tk-ns'));
+  if (!b) return null;
+  const d = diff(b, today());
+  return d < 0 ? { bad: true, ns: b, d } : { d, w: Math.floor(d / 7), ns: b };
+}
+const okAge = (a, dt) => !!a && !a.bad && a.d < AGEMAX[dt];
+const ageT = d => (d < 60 ? d + ' ngày' : Math.floor(d / 7) + ' tuần');
+// Ghi chú theo tuổi: 24 giờ đầu (mẹ hoặc bé có thể còn ở viện), bé dưới 28 ngày.
+function ageNote(d, dt) {
+  const t = dt === 'me'
+    ? (d === 0 ? 'Mẹ đang trong 24 giờ đầu sau sinh: nếu còn nằm viện, hãy báo ngay nhân viên y tế về triệu chứng này.' : '')
+    : d === 0 ? 'Bé mới sinh trong 24 giờ đầu: nếu còn ở viện, hãy báo ngay nhân viên y tế.'
+    : d < 28 ? 'Bé dưới 28 ngày tuổi có thể bệnh nặng mà không sốt. Thấy bé khác hẳn mọi ngày, hãy cho bé đi khám sớm.' : '';
+  return t ? '<p class="note small" style="margin:0 0 8px">' + esc(t) + '</p>' : '';
+}
+const ageLine = (a, dt) => (dt === 'be' ? (a.d === 0 ? 'Bé mới sinh hôm nay' : 'Bé ' + ageT(a.d) + ' tuổi') : (a.d === 0 ? 'Mới sinh hôm nay' : 'Sau sinh ' + ageT(a.d)));
+function ageInfo(dt) {
+  const a = bAge();
+  if (!a) return dt === 'be' ? 'để hỏi đúng theo tuổi của bé' : 'để hỏi đúng theo số ngày sau sinh';
+  if (a.bad) return 'Ngày sinh ở tương lai, hãy nhập lại';
+  if (!okAge(a, dt)) return dt === 'be' ? 'Bé đã hơn 6 tháng tuổi: trang này dành cho bé đến 6 tháng' : 'Đã sinh hơn 1 năm: câu hỏi không lọc theo ngày';
+  return ageLine(a, dt);
+}
+function syncNS() {
+  const v = store.get('tk-ns') || '', mx = ymd(today());
+  $$('.ns-in').forEach(i => { i.max = mx; if (document.activeElement !== i) i.value = v; });
+  const ni = $('#ni-home'); if (ni) ni.textContent = ageInfo(DT === 'thai' ? 'be' : DT);
+}
+function onNS() {
+  syncNS(); renderRing(); renderPNC();
+  if (ready) route(true);
+}
+$$('.ns-in').forEach(i => {
+  i.addEventListener('change', () => {
+    const v = i.value, d = parseYMD(v);
+    if (!v) { i.setCustomValidity(''); store.set('tk-ns', null); onNS(); return; }
+    if (!d) return;
+    if (d > today()) { i.setCustomValidity('Ngày sinh không thể ở tương lai'); i.reportValidity(); return; }
+    i.setCustomValidity('');
+    store.set('tk-ns', v); onNS();
+  });
+});
 function parseGAText(s) {
   const n = (String(s).match(/\d+/g) || []).map(Number);
   if (!n.length) return null;
@@ -157,6 +255,7 @@ function sizeText(w) {
 function renderRing() {
   const el = $('#ring');
   if (!el) return;
+  if (DT !== 'thai') { renderRingB(el); return; }
   const g = ga(), ok = okGA(g), cur = ok ? Math.min(g.w, 39) : -1;
   const cx = 120, cy = 120, r = 96;
   const col = k => (k < 14 ? '#bfe6dd' : k < 28 ? '#7fd0c0' : '#46b9a3'); /* website: màu xanh ngọc của web */
@@ -178,6 +277,34 @@ function renderRing() {
   } else {
     el.innerHTML = svg + '<p class="rt">Nhập tuổi thai, ngày kinh cuối hoặc ngày dự sinh để xem bé đang lớn thế nào và nhận câu hỏi phù hợp tuần thai.</p><button class="btn" type="button" data-open-ga>Nhập ngày</button>';
   }
+}
+
+// Vòng 26 tuần (6 tháng đầu sau sinh) cho mẹ sau sinh và em bé.
+function stageOf(d, dt) {
+  if (dt === 'be') return d < 28 ? 'Sơ sinh: theo dõi bú, tã ướt, vàng da và rốn' : d < 91 ? 'Dưới 3 tháng: sốt từ 38°C là cần đưa bé đi khám ngay' : '3–6 tháng: sốt từ 39°C là cần đưa bé đi khám ngay';
+  return d < 42 ? '6 tuần đầu: để ý ra máu, sốt, huyết áp, vết khâu hoặc vết mổ, tâm trạng' : 'Sau 6 tuần: vẫn đi khám nếu buồn bã kéo dài, sưng đau một bên chân hoặc khó thở';
+}
+function renderRingB(el) {
+  const dt = DT, a = bAge(), ok = okAge(a, dt), over = !!a && !a.bad && !ok;
+  const N = 26, st = 360 / N, cx = 120, cy = 120, r = 96, cur = ok ? Math.min(a.w, N - 1) : over ? N : -1;
+  const col = k => (k < 6 ? '#bfe3cf' : k < 13 ? '#86cba7' : '#4fb486');
+  let p = '';
+  for (let k = 0; k < N; k++) {
+    const a0 = (-90 + k * st + 0.8) * Math.PI / 180, a1 = (-90 + (k + 1) * st - 0.8) * Math.PI / 180;
+    const x0 = (cx + r * Math.cos(a0)).toFixed(2), y0 = (cy + r * Math.sin(a0)).toFixed(2), x1 = (cx + r * Math.cos(a1)).toFixed(2), y1 = (cy + r * Math.sin(a1)).toFixed(2);
+    const s = k === cur ? '#ffffff' : k < cur ? col(k) : 'rgba(255,255,255,.17)';
+    p += '<path d="M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 0 1 ' + x1 + ' ' + y1 + '" stroke="' + s + '" stroke-width="' + (k === cur ? 24 : 18) + '" fill="none"/>';
+  }
+  const lab = (k, txt) => { const g = (-90 + k * st) * Math.PI / 180, rr = r - 26; return '<text x="' + (cx + rr * Math.cos(g)).toFixed(1) + '" y="' + (cy + rr * Math.sin(g) + 3.5).toFixed(1) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.7)">' + txt + '</text>'; };
+  const t1 = (y, txt, fs) => '<text x="120" y="' + y + '" text-anchor="middle" font-size="' + fs + '" fill="rgba(255,255,255,.85)">' + txt + '</text>';
+  const center = ok
+    ? t1(100, dt === 'be' ? 'Bé được' : 'Đã sinh được', 12) + '<text x="120" y="138" text-anchor="middle" font-size="40" font-weight="700" fill="#fff">' + (a.d < 60 ? a.d : a.w) + '</text>' + t1(160, (a.d < 60 ? 'ngày' : 'tuần') + (dt === 'be' ? ' tuổi' : ''), 13)
+    : over ? t1(112, dt === 'be' ? 'Bé đã hơn' : 'Đã sinh hơn', 15) + t1(134, dt === 'be' ? '6 tháng tuổi' : '1 năm', 15)
+    : t1(112, 'Bé sinh', 15) + t1(134, 'ngày nào?', 15);
+  const svg = '<svg viewBox="0 0 240 240" role="img" aria-label="' + (ok ? 'Vòng 6 tháng đầu sau sinh: ' + esc(ageLine(a, dt)) : 'Vòng 6 tháng đầu sau sinh') + '">' + p + lab(3, '0–6 tuần') + lab(9.5, '6–13 tuần') + lab(19.5, '3–6 tháng') + center + '</svg>';
+  el.innerHTML = ok
+    ? svg + '<p class="rb">' + esc(stageOf(a.d, dt)) + '</p><p class="rt">Bé sinh ngày ' + dmy(a.ns) + '</p><button class="btn" type="button" data-scroll="pnc-band">Xem lịch khám sau sinh</button>'
+    : svg + '<p class="rt">' + (over ? esc(ageInfo(dt)) + '.' : 'Nhập ngày sinh của bé để nhận câu hỏi đúng theo ' + (dt === 'be' ? 'tuổi của bé' : 'số ngày sau sinh') + ' và xem lịch khám sau sinh.') + '</p><button class="btn" type="button" data-focus-ns>' + (over || (a && a.bad) ? 'Sửa ngày sinh' : 'Nhập ngày sinh') + '</button>';
 }
 
 /*SEARCH-START*/
@@ -205,7 +332,7 @@ function buildIndex() {
     e.bareSet.forEach(b => { DF[b] = (DF[b] || 0) + 1; });
     IDX.push(e);
   };
-  D.tc.forEach(t => add('tc', t.id, t.ten, t.khac || [], { lv: t.muc, lab: 'Triệu chứng', pri: QUICK.indexOf(t.id) }));
+  D.tc.forEach(t => { const qk = QUICK_DT[t.dt] || []; add('tc', t.id, t.ten, t.khac || [], { lv: t.muc, dt: t.dt, lab: SEC[t.dt] || 'Triệu chứng', pri: qk.indexOf(t.id), pl: qk.length || 1 }); });
   D.tv.forEach(a => add('bai', a.id, a.ten, a.tu || [], { lab: 'Kiến thức', pri: -1 }));
   NDOC = IDX.length;
 }
@@ -282,7 +409,8 @@ function search(q) {
     for (const t of Q) { const m = tokScore(t, e); got += t.wt * m; if (m >= 0.55 && !t.stop && !t.num) strong = true; }
     const cov = got / totW;
     if (!strong) continue;
-    const sc = cov + phraseBonus(Q, e) + (e.k === 'tc' ? 0.03 : 0) + (e.pri >= 0 ? 0.02 * (1 - e.pri / QUICK.length) : 0);
+    // Triệu chứng của đối tượng đang chọn (mang thai, mẹ sau sinh, em bé) được ưu tiên lên trước.
+    const sc = cov + phraseBonus(Q, e) + (e.k === 'tc' ? 0.03 + (e.dt === DT ? 0.4 : 0) : 0) + (e.pri >= 0 ? 0.02 * (1 - e.pri / e.pl) : 0);
     if (sc >= 0.25) hits.push({ ...e, sc });
   }
   hits.sort((a, b) => b.sc - a.sc);
@@ -291,8 +419,8 @@ function search(q) {
   return out.concat(hits.filter(h => h.sc >= 0.45 * top)).slice(0, 8);
 }
 // Cụm từ báo động: hiện cảnh báo ngay dưới ô tìm kiếm, trước khi mẹ mở trang.
-const RED = ['co giật', 'ngất', 'xỉu', 'bất tỉnh', 'mất ý thức', 'lơ mơ', 'khó thở nặng', 'không thở được', 'thở không nổi', 'môi tím', 'tím tái', 'đau ngực dữ dội', 'thắt ngực', 'ra máu nhiều', 'ra máu ồ ạt', 'chảy máu nhiều', 'băng huyết', 'máu cục', 'dây rốn', 'muốn rặn', 'em bé sắp ra', 'thấy đầu em bé', 'vỡ ối', 'bể ối', 'không thấy thai máy', 'không còn thai máy', 'thai không máy', 'con không đạp', 'bé không đạp', 'thai không cử động', 'đau bụng dữ dội', 'đau đầu dữ dội', 'yếu nửa người', 'yếu một bên', 'méo miệng', 'nói ngọng', 'nói khó', 'đột quỵ', 'tai biến'].map(p => wordsOf(p).map(tokOf));
-const SELF = ['muốn chết', 'tự tử', 'tự sát', 'không muốn sống', 'tự làm hại', 'làm hại con', 'làm hại bản thân'].map(p => wordsOf(p).map(tokOf));
+const RED = ['co giật', 'ngất', 'xỉu', 'bất tỉnh', 'mất ý thức', 'lơ mơ', 'khó thở nặng', 'không thở được', 'thở không nổi', 'môi tím', 'tím tái', 'đau ngực dữ dội', 'thắt ngực', 'ra máu nhiều', 'ra máu ồ ạt', 'chảy máu nhiều', 'băng huyết', 'máu cục', 'dây rốn', 'muốn rặn', 'em bé sắp ra', 'thấy đầu em bé', 'vỡ ối', 'bể ối', 'không thấy thai máy', 'không còn thai máy', 'thai không máy', 'con không đạp', 'bé không đạp', 'thai không cử động', 'đau bụng dữ dội', 'đau đầu dữ dội', 'yếu nửa người', 'yếu một bên', 'méo miệng', 'nói ngọng', 'nói khó', 'đột quỵ', 'tai biến', 'ngừng thở', 'li bì', 'khó đánh thức', 'không đánh thức', 'mềm nhũn', 'thóp phồng', 'thở rên', 'rút lõm', 'nôn ra máu', 'nôn dịch xanh', 'nôn ra dịch xanh', 'nôn mật'].map(p => wordsOf(p).map(tokOf));
+const SELF = ['muốn chết', 'tự tử', 'tự sát', 'không muốn sống', 'tự làm hại', 'làm hại con', 'làm hại bé', 'làm hại bản thân'].map(p => wordsOf(p).map(tokOf));
 function flagOf(q) {
   const Q = wordsOf(q).map(tokOf);
   const has = P => { for (let i = 0; i + P.length <= Q.length; i++) if (P.every((pt, j) => same(Q[i + j], pt))) return true; return false; };
@@ -303,11 +431,39 @@ const FLAG = {
   self: '<span><b>Bạn không một mình.</b> Nếu đang có ý nghĩ tự làm hại, hãy gọi 115 hoặc đến bệnh viện ngay, và đừng ở một mình.</span><a href="tel:115">Gọi 115</a>'
 };
 /*SEARCH-END*/
+// Nhiệt độ gõ trong ô tìm: chỉ nhận khi có chữ sốt, nhiệt độ... đứng trước hoặc độ, °C đứng sau, trong khoảng 34–43.
+function tempOf(q) {
+  const s = ' ' + norm(q) + ' ';
+  const m = /\s(?:sot|nhiet do|than nhiet|nhiet ke|cap nhiet|do nach|nhiet)(?:\s(?:la|len|toi|den|khoang|tren|cao|nhe|hon|gan|o nach|nach))*\s(\d{2})(?:\s(\d{1,2}))?\s/.exec(s)
+    || /\s(\d{2})(?:\s(\d{1,2}))?\s?(?:do|oc|c)\s/.exec(s);
+  if (!m) return null;
+  const t = parseFloat(m[1] + (m[2] ? '.' + m[2] : ''));
+  return t >= 34 && t <= 43 ? t : null;
+}
+function tempFlag(q) {
+  const t = tempOf(q);
+  if (t == null) return '';
+  const T = String(t).replace('.', ',') + '°C';
+  const mk = (b, x, id) => '<span><b>' + esc(b) + '</b> ' + esc(x) + '</span><a href="#tc-' + id + '">Xem hướng dẫn</a>';
+  if (DT === 'be') {
+    const a = bAge(), ok = okAge(a, 'be'), d = ok ? a.d : -1;
+    if (t < 36) return mk('Thân nhiệt ' + T + ' ở bé: dưới 36°C là dấu hiệu nguy hiểm.', 'Ủ ấm và đưa bé đi khám ngay.', 'be-sot');
+    if (ok) {
+      if (d < 28 && t >= 37.5) return mk('Bé dưới 28 ngày tuổi, nhiệt độ ' + T + '.', 'Nới bớt quần áo, đo lại ở nách sau 15 phút. Vẫn từ 37,5°C: đưa bé đi khám ngay.', 'be-sot');
+      if (d < 91 && t >= 38) return mk('Bé dưới 3 tháng sốt ' + T + '.', 'Đưa bé đi khám ngay, kể cả khi bé trông vẫn khỏe.', 'be-sot');
+      if (t >= 39) return mk('Bé sốt ' + T + '.', 'Bé 3–6 tháng sốt từ 39°C cần đi khám ngay.', 'be-sot');
+      return '';
+    }
+    return t >= 37.5 ? mk('Nhiệt độ ' + T + ' ở bé.', 'Đi khám ngay nếu bé dưới 28 ngày tuổi và từ 37,5°C, dưới 3 tháng và từ 38°C, hoặc 3–6 tháng và từ 39°C.', 'be-sot') : '';
+  }
+  if (t >= 38) return DT === 'me' ? mk('Sốt sau sinh ' + T + '.', 'Từ 38°C cần đi khám ngay, không chờ đến hẹn.', 'ss-sot') : mk('Sốt khi mang thai ' + T + '.', 'Từ 38°C cần đi khám ngay, không chờ đến hẹn.', 'sot');
+  return '';
+}
 function hrefOf(r) { return r.k === 'tc' ? '#tc-' + r.id : r.k === 'bai' ? '#bai-' + r.id : '#tuan-' + r.id; }
 $$('form[data-search]').forEach(form => {
   const inp = $('input', form), box = $('.sug', form), flag = $('.redflag', form);
   let res = [], act = -1, flagK = '';
-  const drawFlag = () => { const k = ready ? flagOf(inp.value) : ''; if (k === flagK) return; flagK = k; flag.innerHTML = k ? FLAG[k] : ''; flag.hidden = !k; };
+  const drawFlag = () => { const k = ready ? flagOf(inp.value) : ''; const h = k ? FLAG[k] : ready ? tempFlag(inp.value) : ''; if (h === flagK) return; flagK = h; flag.innerHTML = h; flag.hidden = !h; };
   const close = () => { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); act = -1; inp.removeAttribute('aria-activedescendant'); };
   const draw = () => {
     drawFlag();
@@ -344,12 +500,23 @@ $$('form[data-search]').forEach(form => {
 /* ---------- trang chủ ---------- */
 function chip(t) { return '<a class="chip" href="#tc-' + esc(t.id) + '"><span class="dot l' + t.muc + '"></span>' + esc(t.ten) + '</a>'; }
 function renderHome() {
-  $('#quick').innerHTML = QUICK.map(id => byId[id]).filter(Boolean).map(chip).join('');
-  $('#groups').innerHTML = NHOM_TC.map(([k, name]) => {
-    const list = D.tc.filter(t => t.nhom === k);
+  $('#quick').innerHTML = QUICK_DT[DT].map(id => byId[id]).filter(Boolean).map(chip).join('');
+  $('#groups').innerHTML = NHOM_DT[DT].map(([k, name]) => {
+    const list = D.tc.filter(t => t.nhom === k && t.dt === DT);
     return list.length ? '<div class="card"><h3>' + esc(name) + '</h3><div class="chips">' + list.map(chip).join('') + '</div></div>' : '';
   }).join('');
   renderTimeline($('#tl-home'));
+  renderPNC();
+}
+function renderPNC() {
+  const el = $('#pnc');
+  if (!el) return;
+  const a = bAge(), ok = !!a && !a.bad, d = ok ? a.d : -1, nx = ok ? PNC.findIndex(p => p.a > d) : -1;
+  el.innerHTML = '<ol class="pnc">' + PNC.map((p, i) => {
+    const st = !ok ? '' : d >= p.b ? 'past' : d >= p.a ? 'now' : i === nx ? 'next' : '';
+    const tag = st === 'past' ? 'Đã qua' : st === 'now' ? 'Bây giờ' : st === 'next' ? 'Tiếp theo, còn ' + (p.a - d) + ' ngày' : '';
+    return '<li class="' + st + '">' + (tag ? '<span class="st">' + tag + '</span>' : '') + '<b>' + esc(p.t) + '</b><span>' + esc(p.n) + '</span></li>';
+  }).join('') + '</ol><p class="mut small" style="margin:10px 0 0">' + (ok ? '' : 'Nhập ngày sinh của bé ở đầu trang để biết lần khám tiếp theo. ') + 'WHO khuyến cáo ít nhất 4 lần khám sau sinh cho cả mẹ và bé. Lịch cụ thể theo hẹn của bác sĩ, nhân viên y tế.</p>';
 }
 function renderTimeline(el, wk) {
   if (!el) return;
@@ -371,17 +538,29 @@ function visibleQ(q, g) {
   if (q.den != null && g.w >= q.den) return false;
   return true;
 }
-// ---------- trang triệu chứng: một hoặc nhiều triệu chứng cùng lúc (#tc-a+b+c) ----------
-const tcIds = () => [...new Set((cur.id || '').split('+'))].filter(x => byId[x]);
-function tcQs(s, g) { return s.hoi.map((q, i) => ({ ...q, i })).filter(q => visibleQ(q, g)); }
-const CHUNG_Q = () => ({ ...D.chung, i: 'c', chung: true });
+// Mẹ sau sinh, em bé: câu có ntu/nden chỉ hỏi khi số ngày sau sinh nằm trong [ntu, nden).
+function visibleA(q, a, dt) {
+  if (!okAge(a, dt)) return true;
+  if (q.ntu != null && a.d < q.ntu) return false;
+  if (q.nden != null && a.d >= q.nden) return false;
+  return true;
+}
+// ---------- trang triệu chứng: một hoặc nhiều triệu chứng cùng lúc (#tc-a+b+c), cùng một đối tượng ----------
+const tcIds = () => { const ids = [...new Set((cur.id || '').split('+'))].filter(x => byId[x]); return ids.filter(x => byId[x].dt === byId[ids[0]].dt); };
+function tcQs(s, g) { const a = s.dt === 'thai' ? null : bAge(); return s.hoi.map((q, i) => ({ ...q, i })).filter(q => (s.dt === 'thai' ? visibleQ(q, g) : visibleA(q, a, s.dt))); }
+const ckey = dt => (dt === 'thai' ? '_c' : '_c_' + dt);
+const CHUNG_Q = dt => ({ ...D.chung[dt], i: 'c', chung: true, dt });
 const isAuto = (q, g) => !!(q.ga && okGA(g));
-function ansOf(id, q, g) { if (q.chung) return answers._c; if (isAuto(q, g)) return g.w >= q.ga[0] && g.w < q.ga[1]; return (answers[id] || {})[q.i]; }
+function ansOf(id, q, g) { if (q.chung) return answers[ckey(q.dt)]; if (isAuto(q, g)) return g.w >= q.ga[0] && g.w < q.ga[1]; return (answers[id] || {})[q.i]; }
 // Luật kết hợp khi có nhiều triệu chứng cùng lúc (bác sĩ duyệt ngày 19/12/2026).
 const COMBO = [
   { all: ['ra-mau'], any: ['chong-mat'], m: 4, t: 'Ra máu kèm choáng, chóng mặt: có thể đang mất máu nhiều.' },
   { all: ['dau-chan'], any: ['kho-tho', 'dau-nguc'], m: 4, t: 'Sưng đau một bên chân kèm khó thở hoặc đau ngực: có thể cục máu đông đã lên phổi.' },
-  { pick: ['dau-dau', 'nhin-mo', 'phu', 'dau-tren-ron', 'huyet-ap'], n: 2, tu: 20, m: 3, t: 'Có từ hai dấu hiệu trong nhóm đau đầu, nhìn mờ, phù, đau trên rốn, huyết áp cao, từ tuần 20: cần loại trừ tiền sản giật.' }
+  { pick: ['dau-dau', 'nhin-mo', 'phu', 'dau-tren-ron', 'huyet-ap'], n: 2, tu: 20, m: 3, t: 'Có từ hai dấu hiệu trong nhóm đau đầu, nhìn mờ, phù, đau trên rốn, huyết áp cao, từ tuần 20: cần loại trừ tiền sản giật.' },
+  // Mẹ sau sinh và em bé: bản nháp 19/12/2026, chờ bác sĩ duyệt.
+  { all: ['ss-chan'], any: ['ss-kho-tho'], m: 3, t: 'Phù hoặc sưng chân kèm khó thở sau sinh: cần loại trừ cục máu đông ở phổi hoặc bệnh tim sau sinh.' },
+  { all: ['be-non'], any: ['be-tieu-chay'], m: 2, t: 'Bé vừa nôn vừa tiêu chảy: dễ mất nước, nhất là bé dưới 6 tháng.' },
+  { all: ['be-vang-da'], any: ['be-bu-kem', 'be-sot'], m: 3, t: 'Vàng da kèm bú kém hoặc sốt: cần khám ngay để loại trừ vàng da nặng hoặc nhiễm khuẩn.' }
 ];
 function comboOf(ids, g) {
   return COMBO.filter(r => {
@@ -391,24 +570,24 @@ function comboOf(ids, g) {
   });
 }
 function setEval(ids, g) {
-  const S = ids.map(id => byId[id]);
-  const withC = !!D.chung && S.some(s => s.muc < 4);
+  const S = ids.map(id => byId[id]), dt = S[0].dt;
+  const withC = !!(D.chung && D.chung[dt]) && S.some(s => s.muc < 4);
   let lv = Math.max(...S.map(s => s.muc)), open = 0; const yes = [];
   const take = (id, q) => { const a = ansOf(id, q, g); if (a === true || a === 'u') { yes.push({ id, q, u: a === 'u' }); lv = Math.max(lv, a === 'u' ? Math.min(q.m, 3) : q.m); } else if (a !== false) open++; };
-  if (withC) take('', CHUNG_Q());
+  if (withC) take('', CHUNG_Q(dt));
   S.forEach(s => tcQs(s, g).forEach(q => take(s.id, q)));
   const rules = comboOf(ids, g);
   rules.forEach(r => { lv = Math.max(lv, r.m); });
   const fin = open === 0 || lv === 4;
-  return { S, withC, lv, open, fin, yes, rules, shown: fin || lv > 1 ? lv : 0 };
+  return { S, dt, withC, lv, open, fin, yes, rules, shown: fin || lv > 1 ? lv : 0 };
 }
-function callsHtml(lv) {
-  const phone = store.get('tk-sdt');
-  const mine = phone ? '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '">Nơi khám thai: ' + esc(phone) + '</a>' : '<a href="#nguy-hiem">Lưu số nơi khám thai</a>';
+function callsHtml(lv, dt) {
+  const phone = store.get('tk-sdt'), th = dt === 'thai';
+  const mine = phone ? '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '">' + (th ? 'Nơi khám thai: ' : 'Số đã lưu: ') + esc(phone) + '</a>' : '<a href="#nguy-hiem">' + (th ? 'Lưu số nơi khám thai' : 'Lưu số bác sĩ') + '</a>';
   if (lv === 4) return '<div class="calls"><a class="call115" href="tel:115">Gọi 115</a>' + mine + '</div>';
   if (lv === 3) return '<div class="calls">' + mine + '<a href="tel:115">Gọi 115</a></div>';
-  if (lv === 2) return '<div class="calls">' + (phone ? mine : '') + bsLinks() + (phone ? '' : mine) + '</div>'; /* website: thêm Zalo bác sĩ, Đăng ký khám */
-  if (lv === 1 && LH.zalo) return '<p class="bs-hoi">Muốn hỏi thêm? <a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>, tư vấn miễn phí.</p>'; /* website */
+  if (lv === 2) return '<div class="calls">' + (phone ? mine : '') + (dt === 'be' ? '' : bsLinks()) + (phone ? '' : mine) + '</div>'; /* website: thêm Zalo bác sĩ, Đăng ký khám (trừ mục em bé: ngoài chuyên khoa sản) */
+  if (lv === 1 && LH.zalo && dt !== 'be') return '<p class="bs-hoi">Muốn hỏi thêm? <a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>, tư vấn miễn phí.</p>'; /* website */
   return '';
 }
 // Trong khung nhúng (ví dụ trang artifact), trình duyệt chặn window.print: khi đó không hiện nút In.
@@ -419,7 +598,8 @@ function renderTC(keepFocus) {
   const ids = tcIds(), body = $('#tc-body');
   if (!ids.length) { body.innerHTML = '<p>Không tìm thấy triệu chứng này. <a href="#tra-cuu">Về trang tra cứu</a></p>'; barState = null; drawBar(); return; }
   const g = ga(), multi = ids.length > 1;
-  const { S, withC, lv, open, fin, yes, rules, shown } = setEval(ids, g);
+  const { S, dt, withC, lv, open, fin, yes, rules, shown } = setEval(ids, g), L = LVD[dt], a = dt === 'thai' ? null : bAge(), be = dt === 'be';
+  const noneT = be ? 'Bé không có dấu hiệu nào ở trên' : 'Tôi không có dấu hiệu nào ở trên';
   const btn = (id, q, v, t, a, auto) => '<button type="button" data-id="' + id + '" data-q="' + q.i + '" data-v="' + v + '" aria-pressed="' + (a === (v === '1' ? true : v === '0' ? false : 'u')) + '"' + (auto ? ' disabled' : '') + '>' + t + '</button>';
   const qli = (id, q) => {
     const a = ansOf(id, q, g), auto = isAuto(q, g);
@@ -427,30 +607,32 @@ function renderTC(keepFocus) {
       + '<div class="yn" role="group" aria-label="Trả lời">' + btn(id, q, '1', 'Có', a, auto) + btn(id, q, '0', 'Không', a, auto) + btn(id, q, 'u', 'Không chắc', a, auto) + '</div>'
       + ((a === true || a === 'u') && q.g ? '<p class="why l' + (a === 'u' ? Math.min(q.m, 3) : q.m) + '">' + esc(whyOf(q, a)) + '</p>' : '') + '</li>';
   };
-  let total = withC ? 1 : 0, qhtml = withC ? '<ul class="qlist">' + qli('', CHUNG_Q()) + '</ul>' : '';
+  let total = withC ? 1 : 0, qhtml = withC ? '<ul class="qlist">' + qli('', CHUNG_Q(dt)) + '</ul>' : '';
   S.forEach(s => {
     const qs = tcQs(s, g); total += qs.length;
     if (multi) qhtml += '<div class="qsec"><h3>' + esc(s.ten) + '</h3><button class="linkbtn" type="button" data-rm="' + s.id + '">Bỏ triệu chứng này</button></div>';
     qhtml += qs.length ? '<ul class="qlist">' + qs.map(q => qli(s.id, q)).join('') + '</ul>' : '<p class="mut small">Không có câu hỏi thêm cho mục này.</p>';
   });
   const hiddenN = S.reduce((n, s) => n + s.hoi.length - tcQs(s, g).length, 0);
-  const rel = [...new Set(S.flatMap(s => s.lq || []))].filter(x => !ids.includes(x) && byId[x]).slice(0, 6);
-  const addRow = '<div class="addsym"><p class="mut small" style="margin:0 0 8px">Còn triệu chứng khác? Thêm vào để được gợi ý chung cho cả hai.</p>'
+  const rel = [...new Set(S.flatMap(s => s.lq || []))].filter(x => !ids.includes(x) && byId[x] && byId[x].dt === dt).slice(0, 6);
+  const addRow = '<div class="addsym"><p class="mut small" style="margin:0 0 8px">' + (be ? 'Bé còn dấu hiệu khác? Thêm vào để được gợi ý chung.' : 'Còn triệu chứng khác? Thêm vào để được gợi ý chung cho cả hai.') + '</p>'
     + (rel.length ? '<div class="chips">' + rel.map(x => '<button type="button" class="chip" data-add="' + x + '"><span aria-hidden="true">+</span>' + esc(byId[x].ten) + '</button>').join('') + '</div>' : '')
-    + '<select class="addsel" aria-label="Thêm triệu chứng khác"><option value="">+ Thêm triệu chứng khác…</option>' + D.tc.filter(t => !ids.includes(t.id)).map(t => '<option value="' + t.id + '">' + esc(t.ten) + '</option>').join('') + '</select></div>';
+    + '<select class="addsel" aria-label="Thêm triệu chứng khác"><option value="">+ Thêm triệu chứng khác…</option>' + D.tc.filter(t => !ids.includes(t.id) && t.dt === dt).map(t => '<option value="' + t.id + '">' + esc(t.ten) + '</option>').join('') + '</select></div>';
   const res = shown === 0
-    ? '<div class="res l0" role="status" aria-live="polite"><p class="lt">Chưa có gợi ý</p><h2>Trả lời các câu hỏi để xem gợi ý</h2><p class="act">Còn ' + open + ' câu chưa trả lời. Nếu không có dấu hiệu nào, bấm “Tôi không có dấu hiệu nào ở trên”.</p><p class="disc">Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p></div>'
-    : '<div class="res l' + lv + '" role="status" aria-live="polite"><p class="lt">' + (fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời') + '</p><h2>' + LV[lv].t + '</h2><p class="act">' + LV[lv].a + '</p>'
-      + callsHtml(lv)
+    ? '<div class="res l0" role="status" aria-live="polite"><p class="lt">Chưa có gợi ý</p><h2>Trả lời các câu hỏi để xem gợi ý</h2><p class="act">Còn ' + open + ' câu chưa trả lời. Nếu không có dấu hiệu nào, bấm “' + noneT + '”.</p><p class="disc">Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p></div>'
+    : '<div class="res l' + lv + '" role="status" aria-live="polite"><p class="lt">' + (fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời') + '</p><h2>' + L[lv].t + '</h2><p class="act">' + L[lv].a + '</p>'
+      + callsHtml(lv, dt)
       + (rules.length ? '<p style="margin:0">Vì bạn có cùng lúc:</p><ul>' + rules.map(r => '<li>' + esc(r.t) + '</li>').join('') + '</ul>' : '')
       + (yes.length ? '<p style="margin:0">Vì bạn trả lời:</p><ul>' + yes.map(y => '<li>' + esc(y.q.q) + (y.u ? ' <i>(không chắc)</i>' : '') + '</li>').join('') + '</ul>' : '')
       + (!fin ? '<p class="pend">Còn ' + open + ' câu chưa trả lời. Gợi ý chỉ có thể tăng lên, không giảm đi.</p>' : '')
       + '<div class="qact" style="margin-top:4px"><button class="btn sm" type="button" data-copy>Gửi bác sĩ</button>' + (canPrint ? '<button class="btn sm ghost" type="button" data-print>In</button>' : '') + '</div><p class="mut small" data-copymsg aria-live="polite" style="margin:6px 0 0"></p>'
       + '<p class="disc">Đây là gợi ý, không phải chẩn đoán. Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p></div>';
-  const s0 = S[0], trs = (s0.tc || []).map(t => TRI[t]).join(', ');
+  const s0 = S[0], trs = dt === 'thai' ? (s0.tc || []).map(t => TRI[t]).join(', ') : s0.hay || '';
+  const agp = dt === 'thai' ? (okGA(g) ? '<span class="pill">Đang tính theo tuần ' + g.w + '</span>' : '') : okAge(a, dt) ? '<span class="pill">' + esc(ageLine(a, dt)) + '</span>' : '';
+  const secp = dt === 'thai' ? '' : '<span class="pill">' + SEC[dt] + '</span>';
   const head = multi
-    ? '<h1>' + S.length + ' triệu chứng cùng lúc</h1><div class="thead">' + S.map(s => '<span class="pill l' + s.muc + '">' + esc(s.ten) + '</span>').join('') + (okGA(g) ? '<span class="pill">Đang tính theo tuần ' + g.w + '</span>' : '') + '</div>'
-    : '<h1>' + esc(s0.ten) + '</h1><div class="thead"><span class="pill l' + s0.muc + '">' + LV[s0.muc].s + '</span>' + (trs ? '<span class="pill">Hay gặp: ' + esc(trs) + '</span>' : '') + (okGA(g) ? '<span class="pill">Đang tính theo tuần ' + g.w + '</span>' : '') + '</div>'
+    ? '<h1>' + S.length + (be ? ' dấu hiệu cùng lúc' : ' triệu chứng cùng lúc') + '</h1><div class="thead">' + secp + S.map(s => '<span class="pill l' + s.muc + '">' + esc(s.ten) + '</span>').join('') + agp + '</div>'
+    : '<h1>' + esc(s0.ten) + '</h1><div class="thead">' + secp + '<span class="pill l' + s0.muc + '">' + L[s0.muc].s + '</span>' + (trs ? '<span class="pill">Hay gặp: ' + esc(trs) + '</span>' : '') + agp + '</div>'
       + '<p class="lead" style="max-width:75ch;font-size:17px">' + esc(s0.tom) + '</p>';
   const details = multi
     ? S.map(s => '<div class="blk"><h3>' + esc(s.ten) + '</h3><ul class="care">' + s.lam.slice(0, 3).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><a href="#tc-' + s.id + '">Xem đủ trang ' + esc(s.ten) + '</a></div>').join('')
@@ -461,19 +643,23 @@ function renderTC(keepFocus) {
       + '<div class="blk"><h3>Nguồn</h3>' + srcLinks(s0.src) + '</div>';
   body.innerHTML = head
     + '<div class="tgrid"><div class="card"><div class="qhead"><h2>Trả lời nhanh</h2><span class="mut small">' + (total - open) + '/' + total + ' câu</span></div>'
-    + (hiddenN > 0 ? '<p class="mut small" style="margin:0 0 4px">Đã ẩn ' + hiddenN + ' câu không áp dụng cho tuần thai ' + g.w + '.</p>' : '')
-    + (!okGA(g) && S.some(s => s.hoi.some(q => q.tu != null || q.den != null || q.ga)) ? '<p class="mut small" style="margin:0 0 4px">Nhập tuổi thai để bỏ bớt câu hỏi không cần thiết.</p>' : '')
+    + (dt !== 'thai' && okAge(a, dt) ? ageNote(a.d, dt) : '')
+    + (hiddenN > 0 ? '<p class="mut small" style="margin:0 0 4px">Đã ẩn ' + hiddenN + ' câu không áp dụng ' + (dt === 'thai' ? 'cho tuần thai ' + g.w : be ? 'cho bé ' + ageT(a.d) + ' tuổi' : 'khi đã sinh ' + ageT(a.d)) + '.</p>' : '')
+    + (dt === 'thai'
+      ? (!okGA(g) && S.some(s => s.hoi.some(q => q.tu != null || q.den != null || q.ga)) ? '<p class="mut small" style="margin:0 0 4px">Nhập tuổi thai để bỏ bớt câu hỏi không cần thiết.</p>' : '')
+      : (!okAge(a, dt) && S.some(s => s.hoi.some(q => q.ntu != null || q.nden != null)) ? '<p class="mut small" style="margin:0 0 4px">Nhập ngày sinh của bé ở ô phía trên để bỏ bớt câu hỏi không cần thiết.</p>' : ''))
     + qhtml
-    + '<div class="qact"><button class="btn sm" type="button" data-none>Tôi không có dấu hiệu nào ở trên</button><button class="btn sm ghost" type="button" data-reset>Làm lại</button></div>'
+    + '<div class="qact"><button class="btn sm" type="button" data-none>' + noneT + '</button><button class="btn sm ghost" type="button" data-reset>Làm lại</button></div>'
     + addRow
     + '</div><div class="side">' + res + '</div></div>'
     + details;
   if (keepFocus) { const b = $('[data-id="' + keepFocus[0] + '"][data-q="' + keepFocus[1] + '"][data-v="' + keepFocus[2] + '"]', body); if (b) b.focus({ preventScroll: true }); }
-  barState = { lv: shown, fin, open };
+  barState = { lv: shown, fin, open, dt };
   const rb = $('.res', body); resIO.disconnect(); if (rb) resIO.observe(rb);
   drawBar();
 }
 const BAR = { 0: 'Chưa có gợi ý', 1: 'Thường gặp: theo dõi tại nhà', 2: 'Nên khám trong hôm nay', 3: 'Đi khám ngay', 4: 'Gọi 115 ngay' };
+const barText = (lv, dt) => (dt === 'be' && lv === 3 ? 'Đưa bé đi khám ngay' : dt === 'be' && lv === 2 ? 'Cho bé khám trong hôm nay' : BAR[lv]);
 let barState = null, resSeen = false;
 const resIO = new IntersectionObserver(es => { es.forEach(e => { resSeen = e.isIntersecting; }); drawBar(); });
 function drawBar() {
@@ -481,9 +667,9 @@ function drawBar() {
   const on = cur.v === 'tc' && barState && !resSeen;
   bar.hidden = !on; document.body.classList.toggle('bar-on', !!on);
   if (!on) return;
-  const { lv, fin, open } = barState;
+  const { lv, fin, open, dt } = barState;
   bar.className = 'tcbar l' + lv;
-  bar.innerHTML = '<span class="tx"><b>' + BAR[lv] + '</b><small>' + (lv === 0 ? 'Còn ' + open + ' câu chưa trả lời' : fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời · còn ' + open + ' câu') + '</small></span>' + (lv === 4 ? '<a class="btn sm" href="tel:115" tabindex="-1">Gọi 115</a>' : '') + (lv ? '<button class="btn sm" type="button" tabindex="-1" data-bar>Xem gợi ý</button>' : '');
+  bar.innerHTML = '<span class="tx"><b>' + barText(lv, dt) + '</b><small>' + (lv === 0 ? 'Còn ' + open + ' câu chưa trả lời' : fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời · còn ' + open + ' câu') + '</small></span>' + (lv === 4 ? '<a class="btn sm" href="tel:115" tabindex="-1">Gọi 115</a>' : '') + (lv ? '<button class="btn sm" type="button" tabindex="-1" data-bar>Xem gợi ý</button>' : '');
 }
 $('#tcbar').addEventListener('click', e => { if (e.target.closest('[data-bar]')) { const rb = $('#tc-body .res'); if (rb) rb.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 // Tóm tắt để gửi bác sĩ qua Zalo, tin nhắn: tuần thai, triệu chứng, câu trả lời Có / Không chắc, mức gợi ý.
@@ -491,12 +677,16 @@ $('#tcbar').addEventListener('click', e => { if (e.target.closest('[data-bar]'))
 window.addEventListener('beforeprint', () => {
   const st = $('#pstamp'); if (!st) return;
   const g = ga(), d = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  st.textContent = TEN + ' · in lúc ' + hm + ' ngày ' + dmy(today()) + ' · ' + (okGA(g) ? 'Tuổi thai ' + g.w + ' tuần ' + g.d + ' ngày' : 'Chưa nhập tuổi thai') + ' · Đây là gợi ý, không phải chẩn đoán.';
+  const ids = cur.v === 'tc' ? tcIds() : [], dt = ids.length ? byId[ids[0]].dt : DT, a = bAge();
+  const who = dt === 'thai' ? (okGA(g) ? 'Tuổi thai ' + g.w + ' tuần ' + g.d + ' ngày' : 'Chưa nhập tuổi thai') : SEC[dt] + ' · ' + (okAge(a, dt) ? (dt === 'be' ? 'bé ' + a.d + ' ngày tuổi' : 'đã sinh ' + a.d + ' ngày') : 'chưa nhập ngày sinh của bé');
+  st.textContent = TEN + ' · in lúc ' + hm + ' ngày ' + dmy(today()) + ' · ' + who + ' · Đây là gợi ý, không phải chẩn đoán.';
 });
 function summaryText(ids) {
-  const g = ga(), E = setEval(ids, g), L = [];
+  const g = ga(), E = setEval(ids, g), L = [], dt = E.dt, a = bAge();
   L.push('Tóm tắt từ ' + (LH.ten ? TEN : 'web Mẹ bầu tra cứu') + ', ' + dmy(today())); /* website */
-  L.push(okGA(g) ? 'Tuổi thai: ' + g.w + ' tuần ' + g.d + ' ngày (dự sinh ' + dmy(g.edd) + ')' : 'Tuổi thai: chưa nhập');
+  if (dt === 'thai') L.push(okGA(g) ? 'Tuổi thai: ' + g.w + ' tuần ' + g.d + ' ngày (dự sinh ' + dmy(g.edd) + ')' : 'Tuổi thai: chưa nhập');
+  else if (dt === 'me') L.push('Mẹ sau sinh: ' + (okAge(a, dt) ? 'đã sinh được ' + a.d + ' ngày (bé sinh ngày ' + dmy(a.ns) + ')' : 'chưa nhập ngày sinh của bé'));
+  else L.push('Em bé: ' + (okAge(a, dt) ? a.d + ' ngày tuổi (sinh ngày ' + dmy(a.ns) + ')' : 'chưa nhập ngày sinh'));
   const c = E.yes.find(y => y.q.chung);
   if (c) L.push('Dấu hiệu cấp cứu chung: Có' + (c.u ? ' (không chắc)' : ''));
   E.S.forEach(s => {
@@ -509,7 +699,7 @@ function summaryText(ids) {
   if (E.rules.length) { L.push(''); E.rules.forEach(r => L.push('Kết hợp: ' + r.t)); }
   if (!E.fin) L.push('Còn ' + E.open + ' câu chưa trả lời');
   L.push('');
-  L.push('Gợi ý của web: ' + (E.shown ? LV[E.lv].t : 'chưa đủ câu trả lời'));
+  L.push('Gợi ý của web: ' + (E.shown ? LVD[dt][E.lv].t : 'chưa đủ câu trả lời'));
   L.push('Đây là gợi ý tự động, không phải chẩn đoán.');
   return L.join('\n');
 }
@@ -525,17 +715,17 @@ $('#tc-body').addEventListener('click', async e => {
   const b = e.target.closest('[data-q]');
   if (b) {
     const id = b.dataset.id, i = b.dataset.q, v = b.dataset.v === '1' ? true : b.dataset.v === '0' ? false : 'u';
-    if (i === 'c') { if (answers._c === v) delete answers._c; else answers._c = v; }
+    if (i === 'c') { const k = ckey(byId[ids[0]].dt); if (answers[k] === v) delete answers[k]; else answers[k] = v; }
     else { const A = answers[id] || (answers[id] = {}); if (A[i] === v) delete A[i]; else A[i] = v; }
     renderTC([id, i, b.dataset.v]); return;
   }
   const g = ga();
   if (e.target.closest('[data-none]')) {
-    if (answers._c === undefined) answers._c = false;
+    const k = ckey(byId[ids[0]].dt); if (answers[k] === undefined) answers[k] = false;
     ids.forEach(id => { const A = answers[id] || (answers[id] = {}); tcQs(byId[id], g).forEach(q => { if (A[q.i] === undefined && !isAuto(q, g)) A[q.i] = false; }); });
     renderTC(); return;
   }
-  if (e.target.closest('[data-reset]')) { delete answers._c; ids.forEach(id => { answers[id] = {}; }); renderTC(); return; }
+  if (e.target.closest('[data-reset]')) { delete answers[ckey(byId[ids[0]].dt)]; ids.forEach(id => { answers[id] = {}; }); renderTC(); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { setIds(ids.filter(x => x !== rm.dataset.rm)); return; }
   const ad = e.target.closest('[data-add]'); if (ad) { setIds([...ids, ad.dataset.add]); return; }
   if (e.target.closest('[data-print]')) { window.print(); return; }
@@ -695,10 +885,11 @@ function show(v) {
 function route(soft) { /* website: tiêu đề tab kết thúc bằng TT (có tên bác sĩ) */
   const h = decodeURIComponent(location.hash.slice(1));
   const prev = cur.v + ':' + cur.id + ':' + cur.w;
+  if (AUD[h]) setDT(AUD[h]);
   if (!ready) { show(h === 'nguy-hiem' ? 'nguy' : 'home'); return; }
   let m;
-  if ((m = /^tc-(.+)$/.exec(h))) { cur.v = 'tc'; cur.id = m[1]; show('tc'); renderTC(); const nm = tcIds().map(x => byId[x].ten); document.title = (nm.length ? nm.join(', ') + ' – ' : '') + TT; }
-  else if (h === 'nguy-hiem') { cur.v = 'nguy'; cur.id = ''; show('nguy'); document.title = 'Dấu hiệu nguy hiểm – ' + TT; }
+  if ((m = /^tc-(.+)$/.exec(h))) { cur.v = 'tc'; cur.id = m[1]; const ids = tcIds(); if (ids.length) setDT(byId[ids[0]].dt); show('tc'); renderTC(); document.title = (ids.length ? ids.map(x => byId[x].ten).join(', ') + ' – ' : '') + APPT[DT]; }
+  else if (h === 'nguy-hiem') { cur.v = 'nguy'; cur.id = ''; show('nguy'); document.title = 'Dấu hiệu nguy hiểm – ' + APPT[DT]; }
   else if ((m = /^tuan(?:-(\d{1,2}))?$/.exec(h))) { const g = ga(); let w = m[1] ? +m[1] : okGA(g) ? g.w : 12; w = Math.min(42, Math.max(4, w)); cur.v = 'tuan'; cur.id = ''; cur.w = w; show('tuan'); renderWeek(w); document.title = 'Tuần ' + w + ' – ' + TT; }
   else if (h === 'thu-vien') { cur.v = 'tv'; cur.id = ''; show('tv'); renderTV(); document.title = 'Thư viện – ' + TT; }
   else if ((m = /^bai-(.+)$/.exec(h))) { if (soft && cur.v === 'bai' && cur.id === m[1]) return; cur.v = 'bai'; cur.id = m[1]; show('bai'); renderBai(cur.id); document.title = (tvById[cur.id] ? tvById[cur.id].ten + ' – ' : '') + TT; }
@@ -706,7 +897,7 @@ function route(soft) { /* website: tiêu đề tab kết thúc bằng TT (có t�
     cur.v = 'nguon'; cur.id = ''; show('nguon'); document.title = 'Nguồn – ' + TT;
     if (m[1]) { const li = document.getElementById('nguon-' + m[1]); if (li) { li.scrollIntoView({ block: 'center' }); li.classList.add('flash'); li.focus({ preventScroll: true }); setTimeout(() => li.classList.remove('flash'), 1800); } return; }
   }
-  else { cur.v = 'home'; cur.id = ''; show('home'); document.title = TT; }
+  else { cur.v = 'home'; cur.id = ''; show('home'); document.title = APPT[DT]; }
   if (!soft && prev !== cur.v + ':' + cur.id + ':' + cur.w) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => route(false));
@@ -726,9 +917,45 @@ $('#sdtSave').addEventListener('click', () => { store.set('tk-sdt', sdt.value.tr
 
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ answers }));
 
+/* ---------- chọn đối tượng: mang thai, mẹ sau sinh, em bé ---------- */
+function setDT(d) {
+  if (!DTS.includes(d)) return;
+  store.set('tk-dt', d);
+  if (d === DT) return;
+  DT = d;
+  applyDT();
+  if (cur.v === 'home') document.title = APPT[DT];
+  else if (cur.v === 'nguy') document.title = 'Dấu hiệu nguy hiểm – ' + APPT[DT];
+}
+function applyDT() {
+  ROOT.dataset.dt = DT;
+  $$('.dtsw [data-set-dt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setDt === DT)));
+  const H = HERO[DT];
+  $('#h-home').textContent = H.h; $('#lead-home').textContent = H.l; $('#q-home').placeholder = H.p; $('#h-groups').textContent = H.g;
+  $('#nguy-h1').textContent = NGUY[DT].h; $('#nguy-lead').textContent = NGUY[DT].l;
+  syncNS(); renderRing(); renderPNC();
+  if (ready) renderHome();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-set-dt]');
+  if (b) {
+    const d = b.dataset.setDt;
+    // Đang ở trang chủ với địa chỉ #sau-sinh, #em-be, #mang-thai: đổi địa chỉ theo, để gửi đường dẫn cho người khác vẫn đúng phần.
+    if (cur.v === 'home' && AUD[decodeURIComponent(location.hash.slice(1))]) { try { history.replaceState(null, '', '#' + AUDH[d]); } catch (x) {} }
+    setDT(d);
+    if (!b.closest('.dtsw')) window.scrollTo(0, 0);
+    return;
+  }
+  if (e.target.closest('[data-focus-ns]')) { const i = $('#ns-home'); if (i) { i.focus(); try { i.showPicker(); } catch (x) {} } return; }
+  const sc = e.target.closest('[data-scroll]');
+  if (sc) { const t = document.getElementById(sc.dataset.scroll); if (t) t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+});
+
 /* ---------- tải dữ liệu ---------- */
+applyDT();
 renderRing();
 onGA();
+onNS();
 route(true);
 const files = ['trieu-chung', 'tuan-thai', 'thu-vien', 'nhom-thu-vien', 'nguon', 'giai-doan', 'chung'];
 // Bản một file (để đưa lên website khác): dữ liệu nhúng sẵn trong thẻ #du-lieu-nhung, không cần thư mục data.
@@ -736,6 +963,8 @@ const EMB = (() => { try { const e = document.getElementById('du-lieu-nhung'); r
 /* website: dữ liệu ở DATA_DIR, thêm ?v=<mã dữ liệu> (body data-ver) để trình duyệt tải bản mới mỗi khi web cập nhật */
 Promise.all(files.map(f => EMB && EMB[f] ? Promise.resolve(EMB[f]) : fetch(DATA_DIR + f + '.json' + (LH.ver ? '?v=' + LH.ver : '')).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
   .then(([tc, tuan, tv, nhom, nguon, gd, chung]) => {
+    tc.forEach(t => { t.dt = t.dt || 'thai'; });
+    if (chung && chung.q) chung = { thai: chung };
     Object.assign(D, { tc, tuan, tv, nhom, nguon, gd, chung });
     byId = Object.fromEntries(tc.map(t => [t.id, t]));
     tvById = Object.fromEntries(tv.map(a => [a.id, a]));
@@ -743,7 +972,7 @@ Promise.all(files.map(f => EMB && EMB[f] ? Promise.resolve(EMB[f]) : fetch(DATA_
     srcById = Object.fromEntries(nguon.map(n => [n.id, n]));
     nguon.forEach((n, i) => { srcNum[n.id] = i + 1; });
     buildIndex(); ready = true;
-    renderHome(); renderSrc(); renderRing(); onGA();
+    renderHome(); renderSrc(); renderRing(); onGA(); onNS();
     route(false);
     /* website: ô tra cứu ở trang chủ web gửi sang ?q=...: điền sẵn ô tìm và mở gợi ý */
     const q0 = new URLSearchParams(location.search).get('q');
