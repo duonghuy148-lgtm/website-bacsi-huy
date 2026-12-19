@@ -3,8 +3,8 @@ title: "U xơ tử cung: khi nào theo dõi, khi nào cần mổ?"
 description: "Phần lớn u xơ tử cung lành tính, không cần mổ. Khi nào chỉ cần siêu âm theo dõi, khi nào nên điều trị, các cách điều trị và dấu hiệu cần đi khám sớm."
 category: Phẫu thuật phụ khoa
 date: 2026-12-03
-image: /assets/images/bai-viet/u-xo-tu-cung-khi-nao-can-mo.jpg
-imageAlt: "Người phụ nữ nghe bác sĩ giải thích trên mô hình tử cung"
+image: /assets/images/bai-viet/bs-huy-tu-van-phu-khoa.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy tư vấn phụ khoa cho một người phụ nữ"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 

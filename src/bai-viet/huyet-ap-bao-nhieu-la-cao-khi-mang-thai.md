@@ -3,8 +3,8 @@ title: "Huyết áp bao nhiêu là cao khi mang thai?"
 description: "Mẹ bầu huyết áp từ 140/90 mmHg là cao. Cách tự đo huyết áp đúng tại nhà, dấu hiệu tiền sản giật và khi nào cần đi khám ngay."
 category: Thai sản
 date: 2026-12-10
-image: /assets/images/bai-viet/do-huyet-ap-ba-bau.jpg
-imageAlt: "Mẹ bầu ngồi trên sofa tự đo huyết áp bằng máy đo bắp tay"
+image: /assets/images/bai-viet/bs-huy-do-huyet-ap.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy đo huyết áp cho mẹ bầu"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 

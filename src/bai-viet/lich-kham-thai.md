@@ -3,8 +3,8 @@ title: "Lịch khám thai: mẹ bầu cần đi khám vào những tuần nào?"
 description: "Lịch khám thai từ lúc biết có thai đến khi sinh: các mốc siêu âm, xét nghiệm, tiêm phòng quan trọng và dấu hiệu cần đi khám ngay, theo hướng dẫn Bộ Y tế."
 category: Thai sản
 date: 2026-12-01
-image: /assets/images/bai-viet/lich-kham-thai.jpg
-imageAlt: "Mẹ bầu đánh dấu lịch hẹn khám thai trên tờ lịch treo tường"
+image: /assets/images/bai-viet/bs-huy-tu-van-me-bau-mo-hinh.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy trò chuyện với mẹ bầu tại bàn khám"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 

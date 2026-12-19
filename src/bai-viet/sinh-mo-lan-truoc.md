@@ -3,8 +3,8 @@ title: "Lần trước sinh mổ, lần này có sinh thường được không?
 description: "Mổ lấy thai một lần vẫn có thể sinh thường ở lần sau nếu đủ điều kiện. Bác sĩ cân nhắc những gì, nguy cơ vỡ tử cung ra sao, mẹ nên chuẩn bị gì khi đi khám?"
 category: Thai sản
 date: 2026-11-30
-image: /assets/images/bai-viet/sinh-mo-lan-truoc.jpg
-imageAlt: "Hai vợ chồng, người vợ đang mang thai, nghe bác sĩ tư vấn bên mô hình tử cung"
+image: /assets/images/bai-viet/bs-huy-tu-van-vo-chong-mo-hinh.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy giải thích cho hai vợ chồng trên máy tính bảng và mô hình tử cung"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 

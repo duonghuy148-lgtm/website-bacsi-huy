@@ -3,8 +3,8 @@ title: "Đo độ mờ da gáy: làm tuần nào, bao nhiêu là bình thường
 description: "Đo độ mờ da gáy làm khi thai 11 tuần đến 13 tuần 6 ngày. Bao nhiêu mm là bình thường, da gáy dày có nghĩa là gì và cần làm gì tiếp theo."
 category: Thai sản
 date: 2026-12-12
-image: /assets/images/bai-viet/do-do-mo-da-gay.jpg
-imageAlt: "Mẹ bầu mỉm cười nhìn màn hình trong lúc siêu âm thai"
+image: /assets/images/bai-viet/bs-huy-sieu-am-thai-2.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy siêu âm thai cho mẹ bầu"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 

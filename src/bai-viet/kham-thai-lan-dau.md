@@ -3,8 +3,8 @@ title: "Khám thai lần đầu khi nào và cần chuẩn bị gì?"
 description: "Nên khám thai lần đầu ở tuần thứ mấy, khi nào cần đi sớm hơn, cần mang theo gì, có phải nhịn ăn không và cách hiểu kết quả lần khám đầu tiên."
 category: Thai sản
 date: 2026-12-04
-image: /assets/images/bai-viet/kham-thai-lan-dau.jpg
-imageAlt: "Hai vợ chồng đến quầy tiếp đón phòng khám sản cho lần khám thai đầu tiên"
+image: /assets/images/bai-viet/bs-huy-tu-van-so-tay-thai.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy hướng dẫn mẹ bầu theo dõi thai kỳ qua sổ tay"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 

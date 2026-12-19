@@ -3,8 +3,8 @@ title: "NIPT báo nguy cơ cao: có phải chắc chắn thai bị Down?"
 description: "Kết quả NIPT nguy cơ cao chưa phải là chẩn đoán. Vì sao NIPT có thể báo nhầm, cần làm gì tiếp, chọc ối hay sinh thiết gai nhau và không nên làm gì."
 category: Hỏi đáp
 date: 2026-12-09
-image: /assets/images/bai-viet/hoi-bac-si-online.jpg
-imageAlt: "Mẹ bầu trò chuyện với bác sĩ qua cuộc gọi video trên laptop"
+image: /assets/images/bai-viet/bs-huy-tra-loi-cau-hoi.jpg
+imageAlt: "Bác sĩ Dương Mạnh Huy quay video trả lời câu hỏi của mẹ bầu"
 imageCredit: "minh họa, tạo bằng AI"
 ---
 
