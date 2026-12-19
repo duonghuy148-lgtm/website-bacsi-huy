@@ -11,15 +11,18 @@ eleventyImport:
     <div class="sym-top-text">
       <p class="sym-top-eyebrow">Tra cứu triệu chứng thai kỳ · miễn phí</p>
       <p class="sym-top-title">Mẹ đang thấy điều gì trong người?</p>
-      <p class="sym-top-lead">Gõ triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, đi khám sớm hay đi cấp cứu.</p>
+      <p class="sym-top-lead">Gõ triệu chứng, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115.</p>
     </div>
     <div class="sym-top-box">
-      <form class="sym-search" id="symForm" action="/tra-cuu-trieu-chung-thai-ky/" method="get" role="search" autocomplete="off" data-src="{{ '/assets/tra-cuu/data/trieu-chung.json' | v }}">
-        <div class="sym-inp">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="symQ" name="q" type="search" placeholder="Ví dụ: ra máu, đau bụng, ngứa…" aria-label="Gõ triệu chứng mẹ đang gặp" role="combobox" aria-expanded="false" aria-controls="symSug" aria-autocomplete="list">
+      <form class="sym-search" id="symForm" action="/tra-cuu-trieu-chung-thai-ky/" method="get" role="search" autocomplete="off" data-src="{{ '/assets/tra-cuu/data/trieu-chung.json' | v }}" data-tv="{{ '/assets/tra-cuu/data/thu-vien.json' | v }}" data-js="/assets/tra-cuu/tim-kiem.js?v={{ '/assets/tra-cuu/tra-cuu.js' | assetHash }}{{ '/tra-cuu-tim-kiem.11ty.js' | assetHash }}">
+        <div class="sym-row">
+          <div class="sym-inp">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="symQ" name="q" type="search" placeholder="Ví dụ: ra máu, đau bụng, ngứa…" aria-label="Gõ triệu chứng mẹ đang gặp" role="combobox" aria-expanded="false" aria-controls="symSug" aria-autocomplete="list">
+          </div>
+          <button class="btn" type="submit">Tra cứu</button>
         </div>
-        <button class="btn" type="submit">Tra cứu</button>
+        <div class="sym-flag" role="alert" hidden></div>
         <div class="sym-sug" id="symSug" role="listbox" hidden></div>
       </form>
       <div class="sym-top-chips">
@@ -190,7 +193,7 @@ eleventyImport:
       <div class="tool sym-tool">
         <div>
           <h3>Tra cứu triệu chứng thai kỳ</h3>
-          <p>Chọn triệu chứng mẹ đang gặp, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, đi khám sớm hay đi cấp cứu. Kèm dấu hiệu nguy hiểm, thông tin từng tuần thai và các mốc khám.</p>
+          <p>Chọn triệu chứng mẹ đang gặp, trả lời vài câu Có/Không để biết nên theo dõi tại nhà, khám trong hôm nay, đi khám ngay hay gọi 115. Kèm dấu hiệu nguy hiểm, thông tin từng tuần thai và các mốc khám.</p>
           <div class="sym-chips">
             <a class="chip" href="/tra-cuu-trieu-chung-thai-ky/#tc-ra-mau">Ra máu</a>
             <a class="chip" href="/tra-cuu-trieu-chung-thai-ky/#tc-dau-bung">Đau bụng</a>

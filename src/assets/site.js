@@ -129,48 +129,50 @@
     });
   });
 
-  // Ô tra cứu triệu chứng thai kỳ đầu trang chủ: gõ là hiện gợi ý, lấy từ dữ liệu của công cụ tra cứu
-  // (chỉ tải khi bấm vào ô). Chưa có gợi ý thì mở trang công cụ kèm ?q= để tìm tiếp ở đó.
+  // Ô tra cứu triệu chứng thai kỳ đầu trang chủ: gõ là hiện gợi ý, tìm giống hệt trang công cụ (dùng chung mã
+  // /assets/tra-cuu/tim-kiem.js tạo khi build từ tra-cuu.js) và cảnh báo khi gõ dấu hiệu cấp cứu. Mã và dữ liệu
+  // chỉ tải khi bấm vào ô. Chưa tải xong hoặc không có gợi ý thì mở trang công cụ kèm ?q= để tìm tiếp ở đó.
   var sf = document.getElementById("symForm");
   if (sf) {
-    var si = sf.querySelector("input"), sbox = document.getElementById("symSug"), sTool = sf.getAttribute("action");
-    var sIdx = null, sLoading = false, sRes = [], sAct = -1, sLv = { 1: "Thường gặp", 2: "Nên đi khám", 3: "Cấp cứu" };
-    var sNorm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9+]+/g, " ").trim(); };
-    var sFind = function (q) {
-      var nq = sNorm(q), out = [];
-      if (!nq || !sIdx) return out;
-      var toks = nq.split(" ").filter(Boolean);
-      sIdx.forEach(function (it) {
-        var sc = 0, all = true;
-        toks.forEach(function (t) { var a = it.n.indexOf(t) >= 0, b = it.syn.indexOf(t) >= 0; if (!a && !b) { all = false; return; } sc += a ? 3 : 2; });
-        if (it.n.indexOf(nq) >= 0) sc += 6; else if (it.syn.indexOf(nq) >= 0) sc += 5;
-        if (it.n.indexOf(nq) === 0) sc += 2;
-        if (!all) sc = sc / 3;
-        if (sc >= 2) out.push({ it: it, sc: sc });
-      });
-      return out.sort(function (a, b) { return b.sc - a.sc; }).slice(0, 6).map(function (x) { return x.it; });
-    };
+    var si = sf.querySelector("input"), sbox = document.getElementById("symSug"), sflag = sf.querySelector(".sym-flag"), sTool = sf.getAttribute("action");
+    var sTK = null, sLoading = false, sRes = [], sAct = -1;
     var sClose = function () { sbox.hidden = true; si.setAttribute("aria-expanded", "false"); si.removeAttribute("aria-activedescendant"); sAct = -1; };
+    var sFlag = function () {
+      var k = sTK && si.value.trim() ? sTK.flagOf(si.value) : "";
+      if (sflag) { sflag.innerHTML = k ? sTK.FLAG[k] : ""; sflag.hidden = !k; }
+    };
     var sDraw = function () {
-      if (!si.value.trim() || !sIdx) { sClose(); return; }
-      sRes = sFind(si.value);
+      sFlag();
+      if (!si.value.trim() || !sTK) { sClose(); return; }
+      sRes = sTK.search(si.value);
       sbox.innerHTML = (sRes.length
-        ? sRes.map(function (t, i) { return '<div role="option" id="symSug-' + i + '" data-i="' + i + '" aria-selected="' + (i === sAct) + '"><span class="dot l' + t.muc + '"></span><span>' + esc(t.ten) + '</span><span class="lvl">' + (sLv[t.muc] || "") + "</span></div>"; }).join("")
+        ? sRes.map(function (r, i) {
+            return '<div role="option" id="symSug-' + i + '" data-i="' + i + '" aria-selected="' + (i === sAct) + '">'
+              + (r.k === "tc" ? '<span class="dot l' + r.lv + '"></span>' : "") + "<span>" + esc(r.name) + "</span>"
+              + '<span class="lvl">' + esc(r.k === "tc" ? sTK.nhan(r.lv) : r.lab) + "</span></div>";
+          }).join("")
         : '<div class="none">Chưa tìm thấy. Thử gõ từ khác, hoặc xem danh sách bên dưới.</div>')
         + '<a class="all" href="' + sTool + '">Xem tất cả triệu chứng theo vùng cơ thể →</a>';
       sbox.hidden = false;
       si.setAttribute("aria-expanded", "true");
       if (sAct >= 0) si.setAttribute("aria-activedescendant", "symSug-" + sAct); else si.removeAttribute("aria-activedescendant");
     };
+    var sGet = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
     var sLoad = function () {
-      if (sIdx || sLoading) return;
+      if (sTK || sLoading) return;
       sLoading = true;
-      fetch(sf.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-        sIdx = d.map(function (t) { return { id: t.id, ten: t.ten, muc: t.muc, n: sNorm(t.ten), syn: sNorm((t.khac || []).join(" | ")) }; });
+      var code = new Promise(function (ok, no) {
+        if (window.TCTimKiem !== undefined) { ok(); return; }
+        var sc = document.createElement("script"); sc.src = sf.dataset.js; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+      });
+      Promise.all([code, sGet(sf.dataset.src), sGet(sf.dataset.tv)]).then(function (x) {
+        if (!window.TCTimKiem) return; // không có mã tìm kiếm: nút Tra cứu gửi ?q= sang trang công cụ
+        window.TCTimKiem.nap(x[1], x[2]);
+        sTK = window.TCTimKiem;
         if (document.activeElement === si) sDraw();
       }).catch(function () { sLoading = false; });
     };
-    var sGo = function (t) { location.href = sTool + "#tc-" + t.id; };
+    var sGo = function (r) { location.href = sTool + (r.k === "tc" ? "#tc-" : r.k === "bai" ? "#bai-" : "#tuan-") + r.id; };
     si.addEventListener("focus", function () {
       sLoad(); sDraw();
       // Điện thoại: đẩy ô tìm lên sát thanh menu để bàn phím không che mất gợi ý
@@ -191,7 +193,8 @@
     sbox.addEventListener("click", function (e) { var o = e.target.closest("[data-i]"); if (o) sGo(sRes[+o.dataset.i]); });
     sf.addEventListener("submit", function (e) {
       if (!si.value.trim()) { e.preventDefault(); location.href = sTool; return; }
-      var r = sFind(si.value);
+      if (!sTK) return; // chưa tải xong: để form gửi ?q= sang trang công cụ
+      var r = sTK.search(si.value);
       if (r.length) { e.preventDefault(); sGo(sAct >= 0 && sRes[sAct] ? sRes[sAct] : r[0]); }
     });
   }
