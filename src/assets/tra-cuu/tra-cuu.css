@@ -282,9 +282,27 @@ dialog form{padding:22px;display:grid;gap:14px}
 .dprev{font-weight:600;color:var(--pri);min-height:1.5em}
 .load{color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Đối tượng tra cứu: mang thai, mẹ sau sinh, em bé 0–6 tháng. Mặc định (chưa có data-dt) là mang thai. */
+html:not([data-dt=me]):not([data-dt=be]) [data-dt-show]:not([data-dt-show~=thai]),html[data-dt=me] [data-dt-show]:not([data-dt-show~=me]),html[data-dt=be] [data-dt-show]:not([data-dt-show~=be]){display:none!important}
+.dtsw{display:inline-grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;margin:0 0 16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.dtsw button{min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:transparent;color:var(--on-hero);font-weight:600;cursor:pointer;line-height:1.2}
+.dtsw button:hover{background:rgba(255,255,255,.12)}
+.dtsw button[aria-pressed=true]{background:var(--on-hero);color:#173228}
+.dtsw.light{background:var(--panel);border-color:var(--line);margin-bottom:18px}
+.dtsw.light button{color:var(--ink)}.dtsw.light button:hover{background:var(--sage)}
+.dtsw.light button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
+@media(max-width:600px){.dtsw{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.dtsw button{padding:6px 4px;font-size:14px}}
+.garow input[type=date]{width:auto;min-width:170px}
+.pnc{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.pnc li{margin:0;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pnc b{font-size:17px}.pnc li>span:last-child{font-size:15px;color:var(--mut)}
+.pnc .st{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--panel);color:var(--mut)}
+.pnc li.now{border:2px solid var(--pri)}.pnc li.now .st{background:var(--pri);color:var(--on-pri)}
+.pnc li.next .st{background:var(--sage);color:var(--ink)}
+.pnc li.past{opacity:.72}
 .ponly{display:none}
 /* In: đặt ở cuối để thắng các quy tắc lưới phía trên. Kết quả lên đầu trang, ẩn nút và ô nhập. */
-@media print{header,nav,footer,.strip,.toolbar,.tcbar,.qact,.redflag,.sug,.calls,.danger,.mnav,.addsym,.linkbtn,[data-copymsg]{display:none!important}
+@media print{header,nav,footer,.strip,.toolbar,.dtsw,.tcbar,.qact,.redflag,.sug,.calls,.danger,.mnav,.addsym,.linkbtn,[data-copymsg]{display:none!important}
 body{background:#fff;color:#000}.band{padding-block:0}
 .ponly{display:block;margin:0 0 10px;font-size:13px;color:#444}
 .res,.q.chung,.pill,.why{-webkit-print-color-adjust:exact;print-color-adjust:exact}

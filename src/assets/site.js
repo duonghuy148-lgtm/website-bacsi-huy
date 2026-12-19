@@ -149,7 +149,7 @@
         ? sRes.map(function (r, i) {
             return '<div role="option" id="symSug-' + i + '" data-i="' + i + '" aria-selected="' + (i === sAct) + '">'
               + (r.k === "tc" ? '<span class="dot l' + r.lv + '"></span>' : "") + "<span>" + esc(r.name) + "</span>"
-              + '<span class="lvl">' + esc(r.k === "tc" ? sTK.nhan(r.lv) : r.lab) + "</span></div>";
+              + '<span class="lvl">' + esc(r.lab || "") + "</span></div>";
           }).join("")
         : '<div class="none">Chưa tìm thấy. Thử gõ từ khác, hoặc xem danh sách bên dưới.</div>')
         + '<a class="all" href="' + sTool + '">Xem tất cả triệu chứng theo vùng cơ thể →</a>';
