@@ -56,7 +56,7 @@ eleventyImport:
       </div>
     </div>
     <div class="photo">
-      <div class="frame"><img src="/assets/images/bac-si-chan-dung.jpg" alt="{{ site.doctorName }} tại phòng sinh, Bệnh viện Phụ sản Trung ương" width="800" height="996" fetchpriority="high"></div>
+      <div class="frame"><img src="{{ '/assets/images/bac-si-chan-dung.jpg' | v }}" alt="{{ site.doctorName }}, bác sĩ Sản phụ khoa, {{ site.hospital }}" width="900" height="1125" fetchpriority="high"></div>
       <div class="badge"><b>{{ site.experienceYears | ph | safe }}+ năm</b><span>kinh nghiệm Sản phụ khoa</span></div>
       <div class="badge two"><b>{{ site.hospitalShort }}</b><span>nơi công tác</span></div>
     </div>

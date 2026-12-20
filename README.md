@@ -41,6 +41,13 @@ Form chạy theo cách Zalo cho tới khi có link nhận câu hỏi. Muốn câ
 
 Trang `/tra-cuu-trieu-chung-thai-ky/`, lấy từ phần mềm bác sĩ làm trên Claude. Có trên menu **Công cụ**, trang chủ, chân trang và cột bên bài viết. Cách cập nhật khi bác sĩ sửa phần mềm: xem [docs/tra-cuu-trieu-chung.md](docs/tra-cuu-trieu-chung.md).
 
+## Ảnh khi gửi link qua Zalo, Facebook
+
+- Bài viết: dùng ảnh của bài (`image` trong bài).
+- Trang chủ, Tra cứu triệu chứng và các trang khác: `src/assets/images/bac-si-chia-se.jpg`, ảnh ngang 1200x630, mặt bác sĩ ở chính giữa. Zalo cắt ảnh về khung ngang 16:9 ở giữa ảnh, nên đừng dùng ảnh dọc ở đây (sẽ chỉ còn nửa mặt).
+- Ảnh chân dung đầu trang chủ là `src/assets/images/bac-si-chan-dung.jpg` (dọc 4:5), không dùng cho link.
+- Zalo nhớ ảnh cũ của một link. Đổi ảnh xong, vào https://developers.zalo.me/tools/debug-sharing, dán link, bấm **Thu thập lại**; Facebook thì dùng https://developers.facebook.com/tools/debug/.
+
 ## Lưu ý nội dung y tế
 
 - Không cam kết, không hứa hẹn hiệu quả điều trị; không dùng hình ảnh "trước – sau".
