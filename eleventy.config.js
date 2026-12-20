@@ -22,6 +22,7 @@ function assetHash(url) {
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+  eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" }); // link ngắn (xem file)
   eleventyConfig.addGlobalData("isPreview", isPreview);
 
   // Link CSS/JS/dữ liệu dạng /assets/style.css?v=<mã>: sửa file là link đổi, nên trình duyệt và
