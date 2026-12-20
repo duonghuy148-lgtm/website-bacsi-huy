@@ -1,0 +1,5 @@
+# Link ngắn để gửi qua Zalo, Facebook (Cloudflare Pages đọc file này).
+# Mã 200 = mở thẳng trang đích ngay tại link ngắn, KHÔNG chuyển hướng: Zalo không đi theo
+# chuyển hướng (301/308) nên link chuyển hướng sẽ mất tên, mô tả và ảnh xem trước.
+/tra-cuu    /tra-cuu-trieu-chung-thai-ky/   200
+/tra-cuu/   /tra-cuu-trieu-chung-thai-ky/   200

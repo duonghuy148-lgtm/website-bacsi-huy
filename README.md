@@ -47,6 +47,8 @@ Trang `/tra-cuu-trieu-chung-thai-ky/`, lấy từ phần mềm bác sĩ làm tr�
 - Trang chủ, Tra cứu triệu chứng và các trang khác: `src/assets/images/bac-si-chia-se.jpg`, ảnh ngang 1200x630, mặt bác sĩ ở chính giữa. Zalo cắt ảnh về khung ngang 16:9 ở giữa ảnh, nên đừng dùng ảnh dọc ở đây (sẽ chỉ còn nửa mặt).
 - Ảnh chân dung đầu trang chủ là `src/assets/images/bac-si-chan-dung.jpg` (dọc 4:5), không dùng cho link.
 - Zalo nhớ ảnh cũ của một link. Đổi ảnh xong, vào https://developers.zalo.me/tools/debug-sharing, dán link, bấm **Thu thập lại**; Facebook thì dùng https://developers.facebook.com/tools/debug/.
+- Zalo trên máy người gửi có thể vẫn giữ ảnh cũ của đúng link đã gửi trước đó. Gửi link ngắn **bsduongmanhuy.com/tra-cuu** (mở thẳng công cụ Tra cứu triệu chứng) để Zalo lấy ảnh mới.
+- Link ngắn khai báo trong `src/_redirects` với mã **200** (mở thẳng trang đích). Không dùng 301/302: Zalo không đi theo chuyển hướng nên link sẽ mất tên, mô tả và ảnh.
 
 ## Lưu ý nội dung y tế
 
