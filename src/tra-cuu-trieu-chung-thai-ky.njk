@@ -36,7 +36,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 {"@context":"https://schema.org","@type":"MedicalWebPage","name":{{ title | dump | safe }},"description":{{ description | dump | safe }},"url":{{ (site.url + page.url) | dump | safe }},"inLanguage":"vi","author":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ site.url | dump | safe }}}}
 </script>
 </head>
-<body data-data="/assets/tra-cuu/data/" data-ver="{{ '/assets/tra-cuu/data/' | assetHash }}" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}" data-ten="Tra cứu triệu chứng thai kỳ ({{ site.url | replace('https://', '') }})">
+<body data-data="/assets/tra-cuu/data/" data-ver="{{ '/assets/tra-cuu/data/' | assetHash }}" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}"{% if site.hoursConfirmed %} data-gio="{{ site.hours | dump }}" data-pk="{{ site.clinicName }}, {{ site.clinicAddress }}."{% endif %} data-ten="Tra cứu triệu chứng thai kỳ ({{ site.url | replace('https://', '') }})">
 <div class="strip"><div class="wrap"><span><b>Không thay thế khám bác sĩ.</b><span class="opt"> Thông tin chỉ để tham khảo.</span></span><span>Cấp cứu: <a href="tel:115">gọi 115</a></span></div></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Về trang chủ {{ site.doctorName }}">
@@ -197,7 +197,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 <section id="v-tc" class="view" hidden><div class="band"><div class="wrap">
   <p class="ponly" id="pstamp"></p>
   <div class="toolbar">
-    <a class="btn sm" href="#tra-cuu">← Trang tra cứu</a>
+    <a class="btn sm ve" href="#tra-cuu" aria-label="Về trang tra cứu">←<span> Trang tra cứu</span></a>
     <form class="sbox" data-search autocomplete="off">
       <div class="srow"><div class="inp"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="q-tc" type="search" placeholder="Tìm triệu chứng khác…" aria-label="Tìm triệu chứng khác" role="combobox" aria-expanded="false" aria-controls="sug-tc" aria-autocomplete="list"></div></div>
@@ -228,17 +228,18 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
         <li data-chk="ra-mau:Máu ra nhiều:|ra-mau:choáng hoặc ngất"><b>Ra máu ồ ạt hoặc ra máu kèm choáng</b>Ướt một băng vệ sinh trong khoảng 1 giờ, có máu cục, vã mồ hôi, đau đỉnh vai. <a href="#tc-ra-mau">Kiểm tra</a></li>
         <li data-chk="ra-nuoc:Thấy dây rốn|go-bung:Muốn rặn mạnh"><b>Thấy dây rốn sa ra, hoặc muốn rặn như em bé sắp ra</b><a href="#tc-ra-nuoc">Xem cách xử trí</a></li>
         <li data-chk="te-tay:Yếu một bên"><b>Yếu một bên người, méo miệng, nói khó đột ngột</b><a href="#tc-te-tay">Kiểm tra</a></li>
-        <li data-chk="dau-dau:Đau đầu đột ngột"><b>Đau đầu đột ngột, dữ dội nhất từ trước tới nay</b><a href="#tc-dau-dau">Kiểm tra</a></li>
+        <li data-chk="dau-dau:Đau đầu đột ngột|dau-dau:Kèm cứng gáy"><b>Đau đầu đột ngột, dữ dội nhất từ trước tới nay</b>Hoặc đau đầu kèm cứng gáy, lơ mơ, yếu liệt. <a href="#tc-dau-dau">Kiểm tra</a></li>
         <li data-chk="dau-bung:Bụng cứng như gỗ|go-bung:Đau liên tục không có lúc nghỉ"><b>Bụng cứng như gỗ, đau liên tục không có lúc nghỉ</b><a href="#tc-dau-bung">Kiểm tra</a></li>
         <li data-chk="nga:Va đập mạnh"><b>Tai nạn xe, ngã từ trên cao, bị đánh vào bụng</b><a href="#tc-nga">Kiểm tra</a></li>
+        <li data-chk="tam-trang:Đang có ý định"><b>Đang có ý định làm hại bản thân hoặc em bé</b>Đừng ở một mình, nhờ người ở cạnh. <a href="#tc-tam-trang">Xem hỗ trợ</a></li>
       </ul>
       <h2 style="margin-top:28px">Đi khám ngay</h2>
       <ul class="dlist" data-m="3">
         <li data-chk="ra-mau:nhiều hơn vài vệt|ra-mau:từ 20 tuần"><b>Ra máu âm đạo</b>Nhiều hơn vài vệt, hoặc bất kỳ lượng nào từ tuần 20. <a href="#tc-ra-mau">Kiểm tra</a></li>
         <li data-chk="ra-nuoc"><b>Ra nước âm đạo</b>Chảy ồ ạt hoặc rỉ liên tục, nhất là nước xanh, nâu, có mùi. <a href="#tc-ra-nuoc">Kiểm tra</a></li>
         <li data-chk="dau-bung:Đau dữ dội, liên tục"><b>Đau bụng dữ dội hoặc không hết</b>Đau liên tục, không giảm khi nghỉ ngơi. <a href="#tc-dau-bung">Kiểm tra</a></li>
-        <li data-chk="thai-may:cử động ít hơn|thai-may:Không còn cảm thấy"><b>Thai máy ít đi, yếu đi hoặc không thấy</b>Đi ngay, không đợi đến hôm sau. <a href="#tc-thai-may">Kiểm tra</a></li>
-        <li data-chk="dau-dau:đau đầu dữ dội hoặc không đỡ|dau-dau:Kèm nhìn mờ"><b>Đau đầu dữ dội hoặc không hết</b>Nhất là kèm nhìn mờ, chớp sáng, phù. <a href="#tc-dau-dau">Kiểm tra</a></li>
+        <li data-chk="thai-may:cử động ít hơn|thai-may:không còn cảm thấy"><b>Từ tuần 24, thai máy ít đi, yếu đi hoặc không thấy</b>Đi ngay, không đợi đến hôm sau. <a href="#tc-thai-may">Kiểm tra</a></li>
+        <li data-chk="dau-dau:đau đầu dữ dội hoặc không đỡ|dau-dau:Kèm nhìn mờ"><b>Từ tuần 20, đau đầu dữ dội hoặc không hết</b>Nhất là kèm nhìn mờ, chớp sáng, phù. <a href="#tc-dau-dau">Kiểm tra</a></li>
         <li data-chk="nhin-mo:Xuất hiện đột ngột"><b>Nhìn mờ, chớp sáng, đốm mù, nhìn đôi</b><a href="#tc-nhin-mo">Kiểm tra</a></li>
         <li data-chk="phu:Phù xuất hiện đột ngột"><b>Phù đột ngột ở mặt, bàn tay</b><a href="#tc-phu">Kiểm tra</a></li>
         <li data-chk="kho-tho:Khó thở xuất hiện đột ngột|kho-tho:Phải kê cao gối"><b>Khó thở đột ngột hoặc nặng dần</b>Khó thở khi nằm, phải ngồi dậy mới thở được. <a href="#tc-kho-tho">Kiểm tra</a></li>
@@ -321,7 +322,10 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
       <div class="card" style="margin-bottom:16px">
         <h2>Số cần nhớ</h2>
         <div class="callrow"><a class="big115" href="tel:115">115</a><span>Cấp cứu y tế</span></div>
-        <div class="callrow" style="margin-top:8px"><a class="big115" style="font-size:28px" href="tel:113">113</a><span>Công an, khi bị bạo lực hoặc nguy hiểm</span></div>
+        <div class="callrow" style="margin-top:8px"><a class="big115" style="font-size:28px" href="tel:113">113</a><span>Khi không gọi được 115, khi bị bạo lực hoặc nguy hiểm</span></div>
+        <p class="mut small" style="margin:6px 0 0">Từ 1/11/2026, 113 nhận cả cuộc gọi cấp cứu y tế. 115 vẫn gọi được.</p>
+        <div class="callrow" style="margin-top:12px"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=b%E1%BB%87nh%20vi%E1%BB%87n" target="_blank" rel="noopener">Tìm bệnh viện gần nhất</a></div>
+        <div data-dt-show="thai me" style="margin-top:14px"><b>Cần người lắng nghe</b><p style="margin:2px 0 6px">Đường dây Ngày Mai, hỗ trợ tâm lý: 13:00 đến 20:30, thứ Tư đến Chủ Nhật.</p><a class="btn sm" href="tel:0963061414">Gọi 096 306 1414</a></div>
         <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
         <label for="sdt"><span data-dt-show="thai">Số điện thoại nơi bạn khám thai</span><span data-dt-show="me be">Số điện thoại bác sĩ hoặc nơi khám của mẹ và bé</span></label>
         <p class="mut small" style="margin:4px 0 8px">Lưu trên máy này để hiện ra khi bạn cần gọi.</p>
@@ -396,7 +400,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 
 <footer><div class="wrap">
   <p><b>Lưu ý quan trọng.</b> Trang này cung cấp thông tin tham khảo cho phụ nữ mang thai, mẹ sau sinh và cha mẹ có con dưới 6 tháng, không thay thế việc khám, chẩn đoán và điều trị của bác sĩ. Kết quả kiểm tra chỉ là gợi ý mức độ cần đi khám, không phải chẩn đoán. Khi lo lắng, hãy đi khám. Khi có dấu hiệu nguy hiểm, gọi <a href="tel:115">115</a> hoặc đến bệnh viện gần nhất.</p>
-  <p>Dữ liệu bạn nhập (tuổi thai, ngày sinh của bé, số điện thoại, bộ đếm) chỉ lưu trên trình duyệt của máy này.</p>
+  <p>Dữ liệu bạn nhập (tuổi thai, ngày sinh của bé, số điện thoại, bộ đếm) chỉ lưu trên trình duyệt của máy này. Câu trả lời được giữ đến khi bạn đóng trang, tối đa 6 giờ, và không gửi đi đâu.</p>
   <div class="ft-doc">
     <div>
       <a class="brand" href="/"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }}</small></span></a>

@@ -301,6 +301,25 @@ html:not([data-dt=me]):not([data-dt=be]) [data-dt-show]:not([data-dt-show~=thai]
 .pnc li.next .st{background:var(--sage);color:var(--ink)}
 .pnc li.past{opacity:.72}
 .ponly{display:none}
+/* Nút 115 lớn ở mức cao nhất, bản đồ bệnh viện, giờ khám, cảnh báo huyết áp, ghi chú theo tuần thai */
+.res .call115.to{width:100%;justify-content:center;font-size:24px;min-height:60px;margin:12px 0 6px}
+.res .g113,.res .gio{margin:0 0 6px;font-size:15px}
+.res.l3 .calls .bd{background:var(--red);border-color:var(--red);color:var(--on-red)}
+.redflag a.nhe{background:var(--card);color:var(--red);border:1px solid var(--red)}
+.redflag[data-k=ha2]{background:var(--amb-bg);border-color:var(--amb)}
+.redflag[data-k=ha2] b{color:var(--amb)}.redflag[data-k=ha2] a{background:var(--amb);color:var(--card)}
+.card .note{margin:0 0 10px;font-size:15px}
+/* Điện thoại: thu gọn đầu trang triệu chứng để thấy ngay câu hỏi đầu tiên */
+@media(max-width:600px){
+#v-tc .band{padding-top:14px}
+#v-tc .toolbar{margin-bottom:12px}
+.toolbar .ve{flex:none;min-width:46px;min-height:46px;font-size:18px}.toolbar .ve span{display:none}
+.toolbar .sbox{flex:1 1 0}.toolbar .srow .inp{flex:1 1 0}
+.toolbar .garow{flex:1 1 100%;flex-wrap:nowrap;gap:8px}.toolbar .garow label{white-space:nowrap}.toolbar .garow input{flex:1 1 0;min-width:0;width:auto}.toolbar .garow .btn{white-space:nowrap}.toolbar .garow .linkbtn{display:none}
+#tc-body h1{font-size:27px;margin-bottom:.3em}
+#tc-body .thead{gap:6px;margin:0 0 8px}#tc-body .lead{font-size:16px!important;line-height:1.45;margin-bottom:12px}
+#tc-body .card{padding:14px}
+}
 /* In: đặt ở cuối để thắng các quy tắc lưới phía trên. Kết quả lên đầu trang, ẩn nút và ô nhập. */
 @media print{header,nav,footer,.strip,.toolbar,.dtsw,.tcbar,.qact,.redflag,.sug,.calls,.danger,.mnav,.addsym,.linkbtn,[data-copymsg]{display:none!important}
 body{background:#fff;color:#000}.band{padding-block:0}

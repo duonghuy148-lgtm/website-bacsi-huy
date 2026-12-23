@@ -22,6 +22,17 @@ const D = { tc: [], tuan: [], tv: [], nhom: [], nguon: [], gd: [], chung: null }
 let byId = {}, srcById = {}, srcNum = {}, tvById = {}, weekBy = {};
 let ready = false;
 const answers = (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.answers) || {};
+// Giữ câu trả lời khi trang bị tải lại (điện thoại hay tự đóng trang đang mở): chỉ trong lần mở này,
+// quá 6 giờ hoặc câu hỏi đã đổi bản thì bỏ. TL.cu: giờ trả lời lần trước, để nhắc người dùng xem lại.
+const TL = { k: 'tk-tl', han: 6 * 36e5, ban: LH.ver || '', cu: 0 };
+try { const x = JSON.parse(sessionStorage.getItem(TL.k) || 'null'); if (x && x.a && x.ban === TL.ban && Date.now() - x.t < TL.han) { Object.assign(answers, x.a); TL.cu = x.t; } } catch (e) {}
+function luuTL() {
+  TL.cu = 0;
+  try {
+    const co = Object.values(answers).some(v => (v && typeof v === 'object' ? Object.keys(v).length : v !== undefined));
+    if (co) sessionStorage.setItem(TL.k, JSON.stringify({ t: Date.now(), ban: TL.ban, a: answers })); else sessionStorage.removeItem(TL.k);
+  } catch (e) {}
+}
 const LV = {
   1: { s: 'Thường gặp', t: 'Thường gặp: có thể theo dõi tại nhà', a: 'Thử các cách chăm sóc bên dưới và kể với bác sĩ ở lần khám thai tới. Nếu xuất hiện thêm dấu hiệu trong danh sách câu hỏi, hãy đi khám.' },
   2: { s: 'Khám trong hôm nay', t: 'Nên khám trong hôm nay', a: 'Gọi bác sĩ hoặc nơi bạn khám thai để được khám trong hôm nay, chậm nhất trong 24 giờ. Không tự dùng thuốc. Nếu triệu chứng nặng lên, hãy đi khám ngay.' },
@@ -60,7 +71,7 @@ const MOC = [
   { t: 'Triple test (nếu chưa sàng lọc quý 1)', n: '15–22 tuần, tốt nhất 16–18', a: 15, b: 22, s: 'byt1807', soft: 1 },
   { t: 'Siêu âm hình thái', n: '18–22 tuần', a: 18, b: 22, s: 'isuog' },
   { t: 'Nghiệm pháp glucose 75 g', n: '24–28 tuần, mọi thai phụ', a: 24, b: 28, s: 'byt1470' },
-  { t: 'Vắc xin RSV cho mẹ', n: 'Việt Nam: 24–36 tuần', a: 24, b: 36, s: 'tamanhRSV', soft: 1 },
+  { t: 'Vắc xin RSV cho mẹ', n: 'Việt Nam: 24–36 tuần', a: 24, b: 36, s: 'tuDuTC', soft: 1 },
   { t: 'Vắc xin ho gà (Tdap)', n: '27–36 tuần, mỗi lần mang thai', a: 27, b: 36, s: 'cdcVax' },
   { t: 'Siêu âm 3 tháng cuối', n: 'tăng trưởng, nước ối, bánh nhau', a: 28, b: 37, s: 'byt1807', soft: 1 },
   { t: 'Ngủ nghiêng khi bắt đầu giấc ngủ', n: 'từ 28 tuần', a: 28, b: 42, s: 'nhsSB', soft: 1 },
@@ -418,17 +429,83 @@ function search(q) {
   const top = hits.length ? hits[0].sc : 0;
   return out.concat(hits.filter(h => h.sc >= 0.45 * top)).slice(0, 8);
 }
-// Cụm từ báo động: hiện cảnh báo ngay dưới ô tìm kiếm, trước khi mẹ mở trang.
-const RED = ['co giật', 'ngất', 'xỉu', 'bất tỉnh', 'mất ý thức', 'lơ mơ', 'khó thở nặng', 'không thở được', 'thở không nổi', 'môi tím', 'tím tái', 'đau ngực dữ dội', 'thắt ngực', 'ra máu nhiều', 'ra máu ồ ạt', 'chảy máu nhiều', 'băng huyết', 'máu cục', 'dây rốn', 'muốn rặn', 'em bé sắp ra', 'thấy đầu em bé', 'vỡ ối', 'bể ối', 'không thấy thai máy', 'không còn thai máy', 'thai không máy', 'con không đạp', 'bé không đạp', 'thai không cử động', 'đau bụng dữ dội', 'đau đầu dữ dội', 'yếu nửa người', 'yếu một bên', 'méo miệng', 'nói ngọng', 'nói khó', 'đột quỵ', 'tai biến', 'ngừng thở', 'li bì', 'khó đánh thức', 'không đánh thức', 'mềm nhũn', 'thóp phồng', 'thở rên', 'rút lõm', 'nôn ra máu', 'nôn dịch xanh', 'nôn ra dịch xanh', 'nôn mật'].map(p => wordsOf(p).map(tokOf));
-const SELF = ['muốn chết', 'tự tử', 'tự sát', 'không muốn sống', 'tự làm hại', 'làm hại con', 'làm hại bé', 'làm hại bản thân'].map(p => wordsOf(p).map(tokOf));
-function flagOf(q) {
-  const Q = wordsOf(q).map(tokOf);
-  const has = P => { for (let i = 0; i + P.length <= Q.length; i++) if (P.every((pt, j) => same(Q[i + j], pt))) return true; return false; };
-  return SELF.some(has) ? 'self' : RED.some(has) ? 'red' : '';
+// Cụm từ báo động: hiện cảnh báo ngay dưới ô tìm kiếm, trước khi mẹ mở trang. Các từ trong một cụm phải liền nhau, đúng thứ tự.
+const CUM = a => a.map(p => wordsOf(p).map(tokOf));
+const RED = CUM(['co giật', 'lên cơn giật', 'cơn giật', 'giật tay chân', 'tay chân giật', 'giật người', 'sản giật', 'sùi bọt mép', 'trợn mắt', 'trợn ngược mắt',
+  'ngất', 'xỉu', 'bất tỉnh', 'mất ý thức', 'lơ mơ', 'gọi không dậy', 'lay không dậy', 'gọi không tỉnh', 'không tỉnh lại',
+  'khó thở nặng', 'không thở', 'thở không nổi', 'thở không được', 'thở không ra hơi', 'ngạt thở', 'nghẹt thở', 'ngộp thở', 'ngừng thở', 'ngưng thở', 'tắt thở', 'môi tím', 'tím môi', 'tím tái', 'tím người', 'người tím',
+  'đau ngực dữ dội', 'thắt ngực', 'ra máu ồ ạt', 'băng huyết', 'máu cục', 'cục máu', 'nôn ra máu', 'nôn máu', 'ói ra máu', 'ói máu', 'ọc ra máu', 'ho ra máu',
+  'muốn rặn', 'mắc rặn', 'buồn rặn', 'mót rặn', 'đẻ rơi', 'đẻ rớt', 'sinh rơi', 'em bé sắp ra', 'thấy đầu em bé', 'thấy đầu bé', 'đầu em bé lòi', 'đầu bé lòi', 'lòi đầu em bé', 'đầu em bé ra',
+  'vỡ ối', 'bể ối', 'vỡ nước ối', 'bể nước ối', 'vỡ bọc ối', 'vỡ bọng ối', 'vỡ túi ối', 'ra nước ối', 'chảy nước ối',
+  'yếu nửa người', 'yếu một bên', 'tê nửa người', 'tê một bên người', 'liệt', 'méo miệng', 'méo mồm', 'méo mặt', 'lệch miệng', 'nói ngọng', 'nói khó', 'nói đớ', 'đớ lưỡi', 'cứng lưỡi', 'không nói được', 'đột quỵ', 'tai biến', 'mất thị lực', 'không nhìn thấy gì',
+  'li bì', 'khó đánh thức', 'không đánh thức', 'mềm nhũn', 'mềm oặt', 'thóp phồng', 'thở rên', 'rút lõm', 'nôn dịch xanh', 'nôn ra dịch xanh', 'nôn mật', 'hóc sữa', 'hóc dị vật', 'bị hóc', 'bé hóc', 'con hóc', 'hóc nghẹn',
+  'sốc phản vệ', 'tai nạn xe', 'tai nạn giao thông', 'tông xe', 'xe tông', 'ngã xe', 'té xe', 'ngã cầu thang', 'té cầu thang', 'ngã từ trên cao', 'té từ trên cao', 'ngã lầu', 'té lầu', 'ngã đập bụng', 'té đập bụng', 'đánh vào bụng', 'đấm vào bụng', 'bị đạp vào bụng', 'chồng đạp vào bụng',
+  'uống thuốc trừ sâu', 'uống thuốc sâu', 'uống thuốc diệt cỏ', 'uống thuốc chuột', 'uống thuốc quá liều', 'uống quá liều']);
+// Thai máy: chỉ báo khi chưa biết tuổi thai hoặc từ tuần 24 (trước đó thai máy chưa đều là bình thường).
+const MAY = CUM(['không thấy thai máy', 'không còn thai máy', 'không còn thấy thai máy', 'thai không máy', 'mất thai máy', 'hết thai máy', 'thai ngừng máy', 'con không máy', 'bé không máy', 'không thấy con máy', 'không thấy bé máy', 'không thấy máy',
+  'thai không đạp', 'con không đạp', 'bé không đạp', 'không thấy thai đạp', 'không thấy con đạp', 'không thấy bé đạp', 'không thấy em bé đạp', 'không thấy đạp', 'con hết đạp', 'thai hết đạp', 'bé hết đạp',
+  'thai không cử động', 'con không cử động', 'bé không cử động', 'không thấy con cử động', 'không thấy bé cử động', 'không thấy thai cử động']);
+// Bé bị ngã: báo riêng (công cụ chưa có mục này cho bé). NGA chỉ dò khi đang tra cho em bé.
+const BENGA = CUM(['bé ngã', 'bé bị ngã', 'bé té', 'bé bị té', 'bé rơi', 'bé bị rơi', 'bé rớt', 'bé bị rớt']), NGA = CUM(['ngã', 'bị té', 'té từ', 'té xuống', 'rơi từ', 'rơi xuống', 'rớt từ', 'rớt xuống', 'đập đầu', 'va đầu']);
+// Chỉ báo khi đang tra cho em bé, hoặc câu gõ có chữ "bé".
+const COBE = CUM(['bé', 'cháu']);
+const EMBE = CUM(['con giật', 'bé giật', 'lừ đừ', 'lờ đờ', 'không chịu dậy', 'không dậy bú', 'không phản ứng', 'nôn ra mật', 'ói ra mật', 'ói mật', 'ói dịch xanh', 'ói ra dịch xanh', 'nôn xanh', 'ói xanh', 'ọc dịch xanh', 'thóp lõm']);
+const SELF = CUM(['muốn chết', 'tự tử', 'tự sát', 'không muốn sống', 'không còn muốn sống', 'không thiết sống', 'chán sống', 'kết thúc cuộc đời', 'kết thúc cuộc sống', 'tự làm hại', 'làm hại con', 'làm hại bé', 'làm hại bản thân', 'hại con mình', 'mình hại con', 'giết con', 'giết bé', 'bóp chết con', 'vứt con', 'ném con',
+  'nhảy lầu', 'nhảy cầu', 'ôm con nhảy', 'tiếng nói trong đầu', 'tiếng nói xúi', 'nghe tiếng xúi']);
+// Hai nhóm từ đứng gần nhau (cách nhau tối đa `gan` từ), không cần đúng thứ tự: "ra nhiều máu", "máu ra rất nhiều"… Có cụm trong `tru` thì bỏ qua.
+const NHOM = [
+  { a: ['máu', 'ra huyết', 'chảy huyết'], b: ['nhiều', 'ồ ạt', 'xối xả', 'đầm đìa', 'ướt đẫm', 'thấm đẫm', 'lênh láng', 'ào ào', 'không cầm', 'không ngừng', 'không dứt'], gan: 3 },
+  { a: ['khó thở', 'hụt hơi'], b: ['dữ dội', 'đột ngột', 'tự nhiên', 'đột nhiên', 'quá', 'lắm', 'ngất', 'tím', 'vã mồ hôi', 'đau ngực', 'tức ngực'], gan: 4 },
+  { a: ['đau ngực', 'tức ngực', 'nặng ngực'], b: ['dữ dội', 'khó thở', 'không thở', 'ngất', 'choáng', 'vã mồ hôi', 'lan ra tay', 'lan lên cổ', 'lan lên hàm'], gan: 4 },
+  { a: ['đau bụng', 'bụng đau'], b: ['dữ dội', 'quằn quại', 'kinh khủng', 'lăn lộn', 'không chịu nổi', 'chịu không nổi', 'không chịu được', 'chịu không được', 'ngất', 'choáng'], gan: 4 },
+  { a: ['bụng'], b: ['cứng như gỗ', 'cứng như đá'], gan: 2 },
+  { a: ['đau đầu', 'nhức đầu', 'nhứt đầu', 'đầu đau'], b: ['dữ dội', 'kinh khủng', 'đột ngột', 'không chịu nổi', 'chịu không nổi', 'không chịu được', 'búa bổ'], gan: 4 },
+  { a: ['mờ mắt', 'nhìn mờ', 'mắt mờ'], b: ['đột ngột', 'đột nhiên', 'tự nhiên'], gan: 2 },
+  { a: ['dây rốn', 'dây rau', 'dây nhau'], b: ['sa', 'lòi', 'thòi', 'thò', 'tụt', 'thấy', 'ra ngoài'], gan: 2, tru: ['quấn', 'siêu âm', 'bám', 'xoắn', 'thắt nút', 'rụng', 'cắt', 'kẹp'] }
+].map(r => ({ ...r, a: CUM(r.a), b: CUM(r.b), tru: CUM(r.tru || []) }));
+// Cụm từ lành: bỏ khỏi câu trước khi dò, để "tiền sản giật", "thiếu máu", "bé hay giật mình"… không bị báo nhầm.
+const LANH = CUM(['tiền sản giật', 'giật mình', 'thiếu máu', 'xét nghiệm máu', 'thử máu', 'lấy máu', 'nhóm máu', 'mỡ máu', 'đường máu', 'truyền máu', 'hiến máu', 'bổ máu', 'công thức máu', 'máu nhiễm mỡ', 'lưu lượng máu', 'tuần hoàn máu', 'máu cuống rốn', 'máu chân răng', 'máu răng', 'máu nướu', 'máu lợi',
+  'huyết trắng', 'hóc môn', 'ngạt mũi', 'nghẹt mũi', 'liệt dây thần kinh', 'thanh liệt', 'liệt kê', 'có làm hại con', 'có làm hại bé', 'ngừng thở khi ngủ', 'ngưng thở khi ngủ']);
+// Số huyết áp trong câu gõ: "170/110", "huyết áp 150", "huyết áp 15/10" (đọc theo cm thủy ngân).
+function haOf(q) {
+  const co = /huyet ap|cao ap|\bha\b/.test(norm(q));
+  let r = null;
+  for (const m of String(q).matchAll(/(\d{2,3})\s*(?:\/|trên|tren)\s*(\d{1,3})/gi)) {
+    let hi = +m[1], lo = +m[2];
+    if (co && hi <= 26 && lo <= 16) { hi *= 10; lo *= 10; }
+    if (hi >= 70 && hi <= 260 && lo >= 40 && lo <= 160 && lo < hi) r = { hi, lo };
+  }
+  if (!r && co) { const m = /(?:^|\D)(\d{3})(?!\d)/.exec(q); if (m && +m[1] >= 80 && +m[1] <= 260) r = { hi: +m[1], lo: 0 }; }
+  return r;
 }
+// Trả về loại cảnh báo (khóa của FLAG) hoặc "". tuan: tuổi thai nếu đã biết.
+function flagOf(q, tuan) {
+  const Q = wordsOf(q).map(tokOf);
+  const at = (P, i) => i + P.length <= Q.length && P.every((pt, j) => Q[i + j] && same(Q[i + j], pt));
+  LANH.forEach(P => { for (let i = 0; i < Q.length; i++) if (at(P, i)) for (let j = 0; j < P.length; j++) Q[i + j] = null; });
+  const tim = L => { const o = []; L.forEach(P => { for (let i = 0; i < Q.length; i++) if (at(P, i)) o.push([i, i + P.length - 1]); }); return o; };
+  const co = L => tim(L).length > 0;
+  const be = DT === 'be' || co(COBE);
+  // khoảng cách giữa hai cụm: 0 là liền nhau, số âm là đè lên nhau (không tính)
+  const cach = (x, y) => Math.max(y[0] - x[1], x[0] - y[1]) - 1;
+  const nhom = r => !co(r.tru) && tim(r.a).some(x => tim(r.b).some(y => cach(x, y) >= 0 && cach(x, y) <= r.gan));
+  if (co(SELF)) return 'self';
+  if (co(RED) || (!(tuan < 24) && co(MAY)) || (be && co(EMBE)) || NHOM.some(nhom)) return 'red';
+  if (co(BENGA) || (DT === 'be' && co(NGA))) return 'nga';
+  const ha = DT === 'be' ? null : haOf(q);
+  if (ha && (ha.hi >= 160 || ha.lo >= 110)) return DT === 'me' ? 'ha3m' : 'ha3';
+  if (ha && (ha.hi >= 140 || ha.lo >= 90)) return DT === 'me' ? 'ha2m' : 'ha2';
+  return '';
+}
+const NGAYMAI = { so: '0963061414', hien: '096 306 1414', gio: '13:00 đến 20:30, thứ Tư đến Chủ Nhật' };
 const FLAG = {
   red: '<span><b>Có thể là dấu hiệu cấp cứu.</b> Nếu đang xảy ra, hãy gọi 115 hoặc đến bệnh viện ngay.</span><a href="tel:115">Gọi 115</a>',
-  self: '<span><b>Bạn không một mình.</b> Nếu đang có ý nghĩ tự làm hại, hãy gọi 115 hoặc đến bệnh viện ngay, và đừng ở một mình.</span><a href="tel:115">Gọi 115</a>'
+  self: '<span><b>Bạn không một mình.</b> Nếu đang có ý nghĩ tự làm hại, hãy gọi 115 hoặc đến bệnh viện ngay, và đừng ở một mình. Cần người lắng nghe: đường dây Ngày Mai ' + NGAYMAI.hien + ' (' + NGAYMAI.gio + ').</span><a href="tel:115">Gọi 115</a><a class="nhe" href="tel:' + NGAYMAI.so + '">Gọi Ngày Mai</a>',
+  nga: '<span><b>Bé bị ngã, va đập đầu: đưa bé đi khám ngay,</b> dù bé trông vẫn bình thường. Nếu bé lơ mơ, co giật, nôn nhiều hoặc khó đánh thức, hãy gọi 115.</span><a href="tel:115">Gọi 115</a>',
+  ha3: '<span><b>Huyết áp từ 160/110 là mức nặng.</b> Ngồi nghỉ 5–15 phút rồi đo lại. Vẫn cao như vậy: đi khám ngay, kể cả khi không thấy mệt.</span><a href="#tc-huyet-ap">Xem hướng dẫn</a>',
+  ha2: '<span><b>Huyết áp từ 140/90 là cao khi mang thai.</b> Ngồi nghỉ 5–15 phút rồi đo lại. Vẫn cao: khám trong hôm nay. Kèm đau đầu, nhìn mờ, đau trên rốn hoặc phù mặt: đi khám ngay.</span><a href="#tc-huyet-ap">Xem hướng dẫn</a>',
+  ha3m: '<span><b>Huyết áp từ 160/110 là mức nặng.</b> Ngồi nghỉ 5–15 phút rồi đo lại. Vẫn cao như vậy: đi khám ngay, kể cả khi không thấy mệt.</span><a href="#tc-ss-dau-dau">Xem hướng dẫn</a>',
+  ha2m: '<span><b>Sau sinh, huyết áp từ 140/90 cần được khám ngay.</b> Ngồi nghỉ 5–15 phút rồi đo lại. Vẫn cao: đi khám ngay, nhất là khi đau đầu, nhìn mờ hoặc khó thở.</span><a href="#tc-ss-dau-dau">Xem hướng dẫn</a>'
 };
 /*SEARCH-END*/
 // Nhiệt độ gõ trong ô tìm: chỉ nhận khi có chữ sốt, nhiệt độ... đứng trước hoặc độ, °C đứng sau, trong khoảng 34–43.
@@ -463,7 +540,7 @@ function hrefOf(r) { return r.k === 'tc' ? '#tc-' + r.id : r.k === 'bai' ? '#bai
 $$('form[data-search]').forEach(form => {
   const inp = $('input', form), box = $('.sug', form), flag = $('.redflag', form);
   let res = [], act = -1, flagK = '';
-  const drawFlag = () => { const k = ready ? flagOf(inp.value) : ''; const h = k ? FLAG[k] : ready ? tempFlag(inp.value) : ''; if (h === flagK) return; flagK = h; flag.innerHTML = h; flag.hidden = !h; };
+  const drawFlag = () => { const g = ga(), k = ready ? flagOf(inp.value, okGA(g) ? g.w : undefined) : ''; const h = k ? FLAG[k] : ready ? tempFlag(inp.value) : ''; if (h === flagK) return; flagK = h; flag.innerHTML = h; flag.dataset.k = k; flag.hidden = !h; };
   const close = () => { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); act = -1; inp.removeAttribute('aria-activedescendant'); };
   const draw = () => {
     drawFlag();
@@ -532,6 +609,8 @@ function renderTimeline(el, wk) {
 
 /* ---------- trang triệu chứng ---------- */
 const srcLinks = arr => '<div class="srcs">' + (arr || []).filter(s => srcById[s]).map(s => '<a href="#nguon-' + esc(s) + '" title="' + esc(srcById[s].ten) + '">[' + srcNum[s] + '] ' + esc(srcById[s].to) + '</a>').join('') + '</div>';
+/*LUAT-START*/
+/* Phần chấm mức: tools/kiem-tra-tra-cuu.mjs chạy thử đúng khối này. */
 function visibleQ(q, g) {
   if (!okGA(g) || q.ga) return true;
   if (q.tu != null && g.w < q.tu) return false;
@@ -547,46 +626,127 @@ function visibleA(q, a, dt) {
 }
 // ---------- trang triệu chứng: một hoặc nhiều triệu chứng cùng lúc (#tc-a+b+c), cùng một đối tượng ----------
 const tcIds = () => { const ids = [...new Set((cur.id || '').split('+'))].filter(x => byId[x]); return ids.filter(x => byId[x].dt === byId[ids[0]].dt); };
-function tcQs(s, g) { const a = s.dt === 'thai' ? null : bAge(); return s.hoi.map((q, i) => ({ ...q, i })).filter(q => (s.dt === 'thai' ? visibleQ(q, g) : visibleA(q, a, s.dt))); }
+// Câu có `truoc` {den, m, g}: trước tuần `den` thì dùng mức và lời giải thích này (ví dụ chưa đến tuần 20 thì không nói tiền sản giật).
+const theoTuan = (q, g) => (q.truoc && okGA(g) && g.w < q.truoc.den ? { ...q, ...q.truoc } : q);
+function tcQs(s, g) { const a = s.dt === 'thai' ? null : bAge(); return s.hoi.map((q, i) => ({ ...theoTuan(q, g), i })).filter(q => (s.dt === 'thai' ? visibleQ(q, g) : visibleA(q, a, s.dt))); }
+// Mức gốc của triệu chứng khi chưa trả lời câu nào. `muct` [{tu, den, m, g}]: mức riêng cho một khoảng tuần thai, kèm lời giải thích.
+const mucTuan = (s, g) => (okGA(g) && (s.muct || []).find(x => (x.tu == null || g.w >= x.tu) && (x.den == null || g.w < x.den))) || null;
+const mucOf = (s, g) => { const x = mucTuan(s, g); return x ? x.m : s.muc; };
 const ckey = dt => (dt === 'thai' ? '_c' : '_c_' + dt);
 const CHUNG_Q = dt => ({ ...D.chung[dt], i: 'c', chung: true, dt });
 const isAuto = (q, g) => !!(q.ga && okGA(g));
-function ansOf(id, q, g) { if (q.chung) return answers[ckey(q.dt)]; if (isAuto(q, g)) return g.w >= q.ga[0] && g.w < q.ga[1]; return (answers[id] || {})[q.i]; }
-// Luật kết hợp khi có nhiều triệu chứng cùng lúc (bác sĩ duyệt ngày 19/12/2026).
+function ansOf(id, q, g) {
+  if (q.chung) return answers[ckey(q.dt)];
+  if (isAuto(q, g)) return g.w >= q.ga[0] && g.w < q.ga[1];
+  // Câu trùng ở triệu chứng khác: lấy câu trả lời nặng nhất trong các câu dùng chung.
+  const A = [{ id, i: q.i }, ...(q.trung || [])].map(x => (answers[x.id] || {})[x.i]);
+  return A.includes(true) ? true : A.includes('u') ? 'u' : A.includes(false) ? false : undefined;
+}
+// Luật kết hợp khi có nhiều triệu chứng cùng lúc: mức m, lý do t.
+// all + any: có đủ all và ít nhất một trong any; pick + n: có từ n triệu chứng trong pick.
+// tu, den: từ tuần tu, trước tuần den; chưa nhập tuổi thai thì vẫn áp dụng, trừ khi có ct (chỉ áp dụng khi đã biết tuổi thai).
 const COMBO = [
+  // Bác sĩ duyệt ngày 19/12/2026.
   { all: ['ra-mau'], any: ['chong-mat'], m: 4, t: 'Ra máu kèm choáng, chóng mặt: có thể đang mất máu nhiều.' },
   { all: ['dau-chan'], any: ['kho-tho', 'dau-nguc'], m: 4, t: 'Sưng đau một bên chân kèm khó thở hoặc đau ngực: có thể cục máu đông đã lên phổi.' },
   { pick: ['dau-dau', 'nhin-mo', 'phu', 'dau-tren-ron', 'huyet-ap'], n: 2, tu: 20, m: 3, t: 'Có từ hai dấu hiệu trong nhóm đau đầu, nhìn mờ, phù, đau trên rốn, huyết áp cao, từ tuần 20: cần loại trừ tiền sản giật.' },
   // Mẹ sau sinh và em bé: bản nháp 19/12/2026, chờ bác sĩ duyệt.
   { all: ['ss-chan'], any: ['ss-kho-tho'], m: 3, t: 'Phù hoặc sưng chân kèm khó thở sau sinh: cần loại trừ cục máu đông ở phổi hoặc bệnh tim sau sinh.' },
   { all: ['be-non'], any: ['be-tieu-chay'], m: 2, t: 'Bé vừa nôn vừa tiêu chảy: dễ mất nước, nhất là bé dưới 6 tháng.' },
-  { all: ['be-vang-da'], any: ['be-bu-kem', 'be-sot'], m: 3, t: 'Vàng da kèm bú kém hoặc sốt: cần khám ngay để loại trừ vàng da nặng hoặc nhiễm khuẩn.' }
+  { all: ['be-vang-da'], any: ['be-bu-kem', 'be-sot'], m: 3, t: 'Vàng da kèm bú kém hoặc sốt: cần khám ngay để loại trừ vàng da nặng hoặc nhiễm khuẩn.' },
+  // Bản nháp 23/12/2026, chờ bác sĩ duyệt. Mức không cao hơn câu "Kèm …" đã có trong trang từng triệu chứng; câu đó xếp Gọi 115
+  // thì cặp chỉ ra Đi khám ngay, vì chọn hai triệu chứng chưa chắc đã là mức nặng nhất (câu Gọi 115 vẫn hiện để trả lời tiếp).
+  // Mang thai
+  { all: ['ra-mau'], any: ['dau-bung', 'go-bung'], m: 3, t: 'Ra máu kèm đau bụng hoặc gò bụng: cần loại trừ dọa sảy, thai ngoài tử cung, nhau bong non, chuyển dạ sớm.' },
+  { all: ['ra-mau'], any: ['sot'], m: 3, t: 'Ra máu kèm sốt: có thể nhiễm trùng, cần điều trị sớm.' },
+  { all: ['nga'], any: ['ra-mau', 'dau-bung', 'go-bung'], m: 3, t: 'Ra máu, đau bụng hoặc gò bụng sau té ngã, va đập: cần loại trừ nhau bong non.' },
+  { all: ['dau-bung'], any: ['chong-mat'], m: 3, t: 'Đau bụng kèm chóng mặt: cần loại trừ chảy máu trong ổ bụng. Nếu choáng, ngất hoặc đau dữ dội, gọi 115.' },
+  { all: ['dau-bung'], any: ['sot'], m: 3, t: 'Đau bụng kèm sốt: cần loại trừ nhiễm trùng ối, viêm ruột thừa, viêm thận.' },
+  { all: ['thai-may'], any: ['ra-mau', 'dau-bung', 'go-bung', 'nga', 'sot', 'ngua', 'huyet-ap'], tu: 20, m: 3, t: 'Thai máy ít đi kèm triệu chứng khác: cần kiểm tra tim thai ngay.' },
+  { all: ['kho-tho'], any: ['dau-nguc', 'chong-mat'], m: 3, t: 'Khó thở kèm đau ngực, hồi hộp hoặc choáng: cần loại trừ cục máu đông ở phổi, bệnh tim. Nếu khó thở nặng, đau ngực dữ dội hoặc ngất, gọi 115.' },
+  { all: ['kho-tho'], any: ['sot', 'phat-ban'], m: 3, t: 'Khó thở kèm sốt hoặc phát ban: cần loại trừ viêm phổi, nhiễm trùng nặng.' },
+  { all: ['kho-tho'], any: ['huyet-ap'], m: 3, t: 'Khó thở kèm huyết áp cao: cần khám tim phổi ngay, từ tuần 20 còn phải loại trừ tiền sản giật nặng.' },
+  { all: ['dau-nguc'], any: ['chong-mat', 'sot'], m: 3, t: 'Đau ngực, hồi hộp kèm choáng hoặc sốt: cần khám tim phổi ngay. Nếu đau dữ dội hoặc ngất, gọi 115.' },
+  { all: ['sot'], any: ['tieu-buot'], m: 3, t: 'Sốt kèm tiểu buốt: nghi viêm thận bể thận, thường cần nhập viện.' },
+  { all: ['sot'], any: ['dau-tren-ron'], m: 3, t: 'Sốt kèm đau trên rốn, dưới sườn phải: có thể do bệnh gan mật, viêm tụy.' },
+  { all: ['buon-non'], any: ['dau-dau', 'phu'], tu: 20, ct: 1, m: 3, t: 'Từ tuần 20, nôn kèm đau đầu hoặc phù thường không phải nghén: cần loại trừ tiền sản giật.' },
+  { all: ['buon-non'], any: ['dau-tren-ron'], tu: 28, ct: 1, m: 3, t: '3 tháng cuối, nôn kèm đau trên rốn: cần loại trừ tiền sản giật, bệnh gan thai kỳ.' },
+  { all: ['go-bung'], any: ['tieu-chay', 'dau-lung', 'dau-chau', 'khi-hu'], den: 37, m: 2, t: 'Trước tuần 37, gò bụng kèm đau lưng, đau vùng chậu, tiêu chảy hoặc khí hư thay đổi có thể là dấu hiệu sinh non. Nếu cơn gò đều, ra máu hoặc ra nước, đi khám ngay.' },
+  { all: ['kho-tho'], any: ['phu', 'mat-ngu', 'cam-lanh'], m: 2, t: 'Khó thở kèm phù, mất ngủ hoặc ho cảm: cần khám tim phổi. Nếu khó thở khi nằm hoặc nặng dần, đi khám ngay.' },
+  { all: ['buon-non'], any: ['chong-mat', 'tieu-chay'], m: 2, t: 'Nôn kèm chóng mặt hoặc tiêu chảy: dễ mất nước.' },
+  { all: ['tieu-buot'], any: ['dau-lung', 'dau-bung', 'khi-hu'], m: 2, t: 'Tiểu buốt, tiểu nhiều kèm đau lưng, đau bụng hoặc khí hư thay đổi: cần xét nghiệm nước tiểu và khám phụ khoa.' },
+  { all: ['dau-dau'], any: ['te-tay', 'o-nong'], tu: 20, ct: 1, m: 2, t: 'Từ tuần 20, đau đầu kèm tê tay hoặc ợ nóng, đau vùng dạ dày: nên đo huyết áp và khám trong hôm nay.' },
+  // Mẹ sau sinh
+  { all: ['ss-ra-mau'], any: ['ss-chong-mat', 'ss-kho-tho'], m: 3, t: 'Ra máu sau sinh kèm chóng mặt, khó thở: có thể đang mất máu nhiều. Nếu máu thấm ướt một băng vệ sinh trong khoảng 1 giờ, choáng hoặc ngất, gọi 115.' },
+  { all: ['ss-ra-mau'], any: ['ss-sot'], m: 3, t: 'Ra máu, sản dịch kèm sốt: có thể là nhiễm trùng tử cung.' },
+  { all: ['ss-sot'], any: ['ss-dau-bung', 'ss-vet-mo', 'ss-vet-khau', 'ss-tieu', 'ss-non', 'ss-kho-tho'], m: 3, t: 'Sốt sau sinh kèm đau bụng, vết mổ, vết khâu, tiểu buốt, nôn hoặc khó thở: cần khám ngay để tìm ổ nhiễm trùng.' },
+  { all: ['ss-kho-tho'], any: ['ss-chong-mat'], m: 3, t: 'Khó thở kèm chóng mặt sau sinh: cần loại trừ cục máu đông ở phổi, bệnh tim, mất máu. Nếu khó thở nặng hoặc ngất, gọi 115.' },
+  { all: ['ss-dau-dau'], any: ['ss-non'], m: 3, t: 'Đau đầu kèm nôn sau sinh: cần loại trừ tiền sản giật sau sinh.' },
+  { all: ['ss-dau-dau'], any: ['ss-chan', 'ss-chong-mat'], m: 2, t: 'Đau đầu kèm phù chân hoặc chóng mặt sau sinh: nên đo huyết áp và khám trong hôm nay để loại trừ tiền sản giật sau sinh.' },
+  { all: ['ss-dau-bung'], any: ['ss-chong-mat', 'ss-non', 'ss-vet-mo', 'ss-tieu'], m: 2, t: 'Đau bụng sau sinh kèm chóng mặt, nôn, đau vết mổ hoặc tiểu buốt: cần khám trong hôm nay để tìm nguyên nhân.' },
+  { all: ['ss-tam-trang'], any: ['ss-chong-mat'], m: 2, t: 'Buồn bã kèm mệt mỏi, chóng mặt: có thể là trầm cảm sau sinh hoặc thiếu máu, đều điều trị được.' },
+  // Em bé 0–6 tháng
+  { all: ['be-kho-tho'], any: ['be-sot', 'be-bu-kem', 'be-ho'], m: 3, t: 'Thở nhanh, khó thở kèm sốt, bú kém hoặc ho: cần loại trừ viêm phổi, nhiễm trùng nặng.' },
+  { all: ['be-ron'], any: ['be-sot', 'be-bu-kem'], m: 3, t: 'Rốn đỏ, chảy dịch kèm sốt hoặc bú kém: nhiễm trùng có thể đã lan rộng.' },
+  { all: ['be-bu-kem'], any: ['be-sot', 'be-non', 'be-tieu-chay', 'be-ho', 'be-da', 'be-khoc', 'be-tua'], m: 2, t: 'Bú kém kèm dấu hiệu khác: cần cho bé khám trong hôm nay, nhất là bé dưới 3 tháng.' },
+  { all: ['be-khoc'], any: ['be-sot', 'be-non', 'be-tieu-chay'], m: 2, t: 'Khóc nhiều kèm sốt, nôn hoặc tiêu chảy: khóc có thể do bệnh.' },
+  { all: ['be-sot'], any: ['be-ho', 'be-da'], m: 2, t: 'Sốt kèm ho hoặc phát ban: cần cho bé khám trong hôm nay. Bé dưới 3 tháng sốt từ 38°C thì đi khám ngay.' }
 ];
 function comboOf(ids, g) {
   return COMBO.filter(r => {
-    if (r.tu && okGA(g) && g.w < r.tu) return false;
+    if (r.ct && !okGA(g)) return false;
+    if (okGA(g) && ((r.tu && g.w < r.tu) || (r.den && g.w >= r.den))) return false;
     if (r.pick) return r.pick.filter(x => ids.includes(x)).length >= r.n;
     return r.all.every(x => ids.includes(x)) && r.any.some(x => ids.includes(x));
+  }).sort((a, b) => b.m - a.m);
+}
+// Câu hỏi thật sự hiện ra khi chọn nhiều triệu chứng: câu giống hệt nhau chỉ hỏi một lần (trung: các câu dùng chung câu trả lời);
+// câu "Kèm …" hỏi về triệu chứng đã chọn (kem) thì bỏ khi luật kết hợp đã cho mức bằng hoặc cao hơn, vì trả lời gì mức cũng không đổi.
+function dsHoi(S, g, rules) {
+  const ids = S.map(s => s.id), mr = Math.max(0, ...rules.map(r => r.m)), da = {};
+  return S.map(s => {
+    const qs = []; let bo = 0;
+    tcQs(s, g).forEach(q => {
+      const k = norm(q.q), cu = da[k];
+      if (cu) { cu.trung.push({ id: s.id, i: q.i }); bo++; return; }
+      if (mr >= q.m && (q.kem || []).some(x => x !== s.id && ids.includes(x))) { bo++; return; }
+      q.trung = []; da[k] = q; qs.push(q);
+    });
+    return { s, qs, bo };
   });
 }
 function setEval(ids, g) {
   const S = ids.map(id => byId[id]), dt = S[0].dt;
   const withC = !!(D.chung && D.chung[dt]) && S.some(s => s.muc < 4);
-  let lv = Math.max(...S.map(s => s.muc)), open = 0; const yes = [];
+  const rules = comboOf(ids, g), ds = dsHoi(S, g, rules);
+  let lv = Math.max(...S.map(s => mucOf(s, g)), ...rules.map(r => r.m)), open = 0; const yes = [];
   const take = (id, q) => { const a = ansOf(id, q, g); if (a === true || a === 'u') { yes.push({ id, q, u: a === 'u' }); lv = Math.max(lv, a === 'u' ? Math.min(q.m, 3) : q.m); } else if (a !== false) open++; };
   if (withC) take('', CHUNG_Q(dt));
-  S.forEach(s => tcQs(s, g).forEach(q => take(s.id, q)));
-  const rules = comboOf(ids, g);
-  rules.forEach(r => { lv = Math.max(lv, r.m); });
+  ds.forEach(({ s, qs }) => qs.forEach(q => take(s.id, q)));
   const fin = open === 0 || lv === 4;
-  return { S, dt, withC, lv, open, fin, yes, rules, shown: fin || lv > 1 ? lv : 0 };
+  return { S, dt, withC, lv, open, fin, yes, rules, ds, shown: fin || lv > 1 ? lv : 0 };
 }
+/*LUAT-END*/
+// Bản đồ mở sẵn từ khóa "bệnh viện" quanh chỗ người dùng đang đứng.
+const BANDO = '<a class="bd" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('bệnh viện') + '" target="_blank" rel="noopener">Tìm bệnh viện gần nhất</a>';
+/* website: giờ khám hôm nay của phòng khám (data-gio, data-pk ở thẻ <body>, lấy từ src/_data/site.json), tính theo giờ Việt Nam */
+function gioPK() {
+  let H = []; try { H = JSON.parse(LH.gio || '[]'); } catch (e) {}
+  if (!H.length) return '';
+  const n = new Date(Date.now() + 7 * 36e5), nay = n.getUTCHours() * 60 + n.getUTCMinutes();
+  const ca = k => (H.find(h => h.days.includes((n.getUTCDay() + k) % 7)) || { slots: [] }).slots;
+  const ph = t => +t.slice(0, 2) * 60 + +t.slice(3), chu = c => c.map(x => x[0].replace(/^0/, '') + '–' + x[1]).join(' và ');
+  const con = ca(0).filter(x => ph(x[1]) - 15 > nay), mai = ca(1);
+  if (con.length) return '<p class="gio">Phòng khám còn mở hôm nay: <b>' + chu(con) + '</b>. ' + esc(LH.pk || '') + '</p>';
+  return '<p class="gio">Phòng khám đã hết giờ hôm nay' + (mai.length ? ', ngày mai mở <b>' + chu(mai) + '</b>' : '') + '. Không chờ được thì đến bệnh viện.</p>';
+}
+const NGHE = '<p class="g113">Cần người lắng nghe: đường dây Ngày Mai <a href="tel:' + NGAYMAI.so + '">' + NGAYMAI.hien + '</a>, ' + NGAYMAI.gio + '.</p>';
 function callsHtml(lv, dt) {
   const phone = store.get('tk-sdt'), th = dt === 'thai';
   const mine = phone ? '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '">' + (th ? 'Nơi khám thai: ' : 'Số đã lưu: ') + esc(phone) + '</a>' : '<a href="#nguy-hiem">' + (th ? 'Lưu số nơi khám thai' : 'Lưu số bác sĩ') + '</a>';
-  if (lv === 4) return '<div class="calls"><a class="call115" href="tel:115">Gọi 115</a>' + mine + '</div>';
-  if (lv === 3) return '<div class="calls">' + mine + '<a href="tel:115">Gọi 115</a></div>';
-  if (lv === 2) return '<div class="calls">' + (phone ? mine : '') + (dt === 'be' ? '' : bsLinks()) + (phone ? '' : mine) + '</div>'; /* website: thêm Zalo bác sĩ, Đăng ký khám (trừ mục em bé: ngoài chuyên khoa sản) */
+  if (lv === 4) return '<a class="call115 to" href="tel:115">Gọi 115</a><p class="g113">Không gọi được 115 thì gọi <a href="tel:113">113</a>.</p><div class="calls">' + BANDO + (phone ? mine : '') + '</div>';
+  if (lv === 3) return '<div class="calls">' + BANDO + '<a href="tel:115">Gọi 115</a>' + mine + '</div>';
+  if (lv === 2) return '<div class="calls">' + (phone ? mine : '') + (dt === 'be' ? '' : bsLinks()) + (phone ? '' : mine) + '</div>' + (dt === 'be' ? '' : gioPK()); /* website: thêm Zalo bác sĩ, Đăng ký khám, giờ khám (trừ mục em bé: ngoài chuyên khoa sản) */
   if (lv === 1 && LH.zalo && dt !== 'be') return '<p class="bs-hoi">Muốn hỏi thêm? <a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>, tư vấn miễn phí.</p>'; /* website */
   return '';
 }
@@ -594,11 +754,12 @@ function callsHtml(lv, dt) {
 const canPrint = (() => { try { return window.self === window.top; } catch (e) { return false; } })();
 // "Không chắc" ở câu mức 4 chỉ tính là "Đi khám ngay": lời giải thích dưới câu hỏi phải khớp với khung gợi ý.
 const whyOf = (q, a) => a === 'u' && q.m === 4 ? 'Chưa chắc thì đi khám ngay. Nếu đúng là có, hãy gọi 115. ' + q.g.replace(/^Gọi 115 ngay\.\s*/, '') : q.g;
+const gioPhut = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 function renderTC(keepFocus) {
   const ids = tcIds(), body = $('#tc-body');
   if (!ids.length) { body.innerHTML = '<p>Không tìm thấy triệu chứng này. <a href="#tra-cuu">Về trang tra cứu</a></p>'; barState = null; drawBar(); return; }
   const g = ga(), multi = ids.length > 1;
-  const { S, dt, withC, lv, open, fin, yes, rules, shown } = setEval(ids, g), L = LVD[dt], a = dt === 'thai' ? null : bAge(), be = dt === 'be';
+  const { S, dt, withC, lv, open, fin, yes, rules, ds, shown } = setEval(ids, g), L = LVD[dt], a = dt === 'thai' ? null : bAge(), be = dt === 'be';
   const noneT = be ? 'Bé không có dấu hiệu nào ở trên' : 'Tôi không có dấu hiệu nào ở trên';
   const btn = (id, q, v, t, a, auto) => '<button type="button" data-id="' + id + '" data-q="' + q.i + '" data-v="' + v + '" aria-pressed="' + (a === (v === '1' ? true : v === '0' ? false : 'u')) + '"' + (auto ? ' disabled' : '') + '>' + t + '</button>';
   const qli = (id, q) => {
@@ -608,11 +769,13 @@ function renderTC(keepFocus) {
       + ((a === true || a === 'u') && q.g ? '<p class="why l' + (a === 'u' ? Math.min(q.m, 3) : q.m) + '">' + esc(whyOf(q, a)) + '</p>' : '') + '</li>';
   };
   let total = withC ? 1 : 0, qhtml = withC ? '<ul class="qlist">' + qli('', CHUNG_Q(dt)) + '</ul>' : '';
-  S.forEach(s => {
-    const qs = tcQs(s, g); total += qs.length;
+  ds.forEach(({ s, qs, bo }) => {
+    const mt = mucTuan(s, g); total += qs.length;
     if (multi) qhtml += '<div class="qsec"><h3>' + esc(s.ten) + '</h3><button class="linkbtn" type="button" data-rm="' + s.id + '">Bỏ triệu chứng này</button></div>';
-    qhtml += qs.length ? '<ul class="qlist">' + qs.map(q => qli(s.id, q)).join('') + '</ul>' : '<p class="mut small">Không có câu hỏi thêm cho mục này.</p>';
+    if (mt && mt.g) qhtml += '<p class="note">' + esc(mt.g) + '</p>';
+    qhtml += qs.length ? '<ul class="qlist">' + qs.map(q => qli(s.id, q)).join('') + '</ul>' : '<p class="mut small">' + (bo ? 'Câu hỏi của mục này đã gộp với các câu ở trên.' : 'Không có câu hỏi thêm cho mục này.') + '</p>';
   });
+  const gopN = ds.reduce((n, x) => n + x.bo, 0);
   const hiddenN = S.reduce((n, s) => n + s.hoi.length - tcQs(s, g).length, 0);
   const rel = [...new Set(S.flatMap(s => s.lq || []))].filter(x => !ids.includes(x) && byId[x] && byId[x].dt === dt).slice(0, 6);
   const addRow = '<div class="addsym"><p class="mut small" style="margin:0 0 8px">' + (be ? 'Bé còn dấu hiệu khác? Thêm vào để được gợi ý chung.' : 'Còn triệu chứng khác? Thêm vào để được gợi ý chung cho cả hai.') + '</p>'
@@ -621,18 +784,18 @@ function renderTC(keepFocus) {
   const res = shown === 0
     ? '<div class="res l0" role="status" aria-live="polite"><p class="lt">Chưa có gợi ý</p><h2>Trả lời các câu hỏi để xem gợi ý</h2><p class="act">Còn ' + open + ' câu chưa trả lời. Nếu không có dấu hiệu nào, bấm “' + noneT + '”.</p><p class="disc">Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p></div>'
     : '<div class="res l' + lv + '" role="status" aria-live="polite"><p class="lt">' + (fin ? 'Gợi ý cho bạn' : 'Gợi ý tạm thời') + '</p><h2>' + L[lv].t + '</h2><p class="act">' + L[lv].a + '</p>'
-      + callsHtml(lv, dt)
-      + (rules.length ? '<p style="margin:0">Vì bạn có cùng lúc:</p><ul>' + rules.map(r => '<li>' + esc(r.t) + '</li>').join('') + '</ul>' : '')
+      + callsHtml(lv, dt) + (ids.some(x => /tam-trang$/.test(x)) ? NGHE : '')
+      + (rules.length ? '<p style="margin:0">Vì ' + (be ? 'bé' : 'bạn') + ' có cùng lúc:</p><ul>' + rules.slice(0, 3).map(r => '<li>' + esc(r.t) + '</li>').join('') + '</ul>' : '')
       + (yes.length ? '<p style="margin:0">Vì bạn trả lời:</p><ul>' + yes.map(y => '<li>' + esc(y.q.q) + (y.u ? ' <i>(không chắc)</i>' : '') + '</li>').join('') + '</ul>' : '')
       + (!fin ? '<p class="pend">Còn ' + open + ' câu chưa trả lời. Gợi ý chỉ có thể tăng lên, không giảm đi.</p>' : '')
-      + '<div class="qact" style="margin-top:4px"><button class="btn sm" type="button" data-copy>Gửi bác sĩ</button>' + (canPrint ? '<button class="btn sm ghost" type="button" data-print>In</button>' : '') + '</div><p class="mut small" data-copymsg aria-live="polite" style="margin:6px 0 0"></p>'
+      + '<div class="qact" style="margin-top:4px"><button class="btn sm" type="button" data-copy>' + (lv >= 3 ? 'Chép tóm tắt để đưa bác sĩ ở bệnh viện' : 'Gửi bác sĩ') + '</button>' + (canPrint ? '<button class="btn sm ghost" type="button" data-print>In</button>' : '') + '</div><p class="mut small" data-copymsg aria-live="polite" style="margin:6px 0 0"></p>'
       + '<p class="disc">Đây là gợi ý, không phải chẩn đoán. Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p></div>';
-  const s0 = S[0], trs = dt === 'thai' ? (s0.tc || []).map(t => TRI[t]).join(', ') : s0.hay || '';
+  const s0 = S[0], trs = dt === 'thai' ? ((s0.tc || []).length === 3 ? 'cả thai kỳ' : (s0.tc || []).map(t => TRI[t]).join(', ')) : s0.hay || '';
   const agp = dt === 'thai' ? (okGA(g) ? '<span class="pill">Đang tính theo tuần ' + g.w + '</span>' : '') : okAge(a, dt) ? '<span class="pill">' + esc(ageLine(a, dt)) + '</span>' : '';
   const secp = dt === 'thai' ? '' : '<span class="pill">' + SEC[dt] + '</span>';
   const head = multi
-    ? '<h1>' + S.length + (be ? ' dấu hiệu cùng lúc' : ' triệu chứng cùng lúc') + '</h1><div class="thead">' + secp + S.map(s => '<span class="pill l' + s.muc + '">' + esc(s.ten) + '</span>').join('') + agp + '</div>'
-    : '<h1>' + esc(s0.ten) + '</h1><div class="thead">' + secp + '<span class="pill l' + s0.muc + '">' + L[s0.muc].s + '</span>' + (trs ? '<span class="pill">Hay gặp: ' + esc(trs) + '</span>' : '') + agp + '</div>'
+    ? '<h1>' + S.length + (be ? ' dấu hiệu cùng lúc' : ' triệu chứng cùng lúc') + '</h1><div class="thead">' + secp + S.map(s => '<span class="pill l' + mucOf(s, g) + '">' + esc(s.ten) + '</span>').join('') + agp + '</div>'
+    : '<h1>' + esc(s0.ten) + '</h1><div class="thead">' + secp + '<span class="pill l' + mucOf(s0, g) + '">' + L[mucOf(s0, g)].s + '</span>' + (trs ? '<span class="pill">Hay gặp: ' + esc(trs) + '</span>' : '') + agp + '</div>'
       + '<p class="lead" style="max-width:75ch;font-size:17px">' + esc(s0.tom) + '</p>';
   const details = multi
     ? S.map(s => '<div class="blk"><h3>' + esc(s.ten) + '</h3><ul class="care">' + s.lam.slice(0, 3).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><a href="#tc-' + s.id + '">Xem đủ trang ' + esc(s.ten) + '</a></div>').join('')
@@ -648,6 +811,8 @@ function renderTC(keepFocus) {
     + (dt === 'thai'
       ? (!okGA(g) && S.some(s => s.hoi.some(q => q.tu != null || q.den != null || q.ga)) ? '<p class="mut small" style="margin:0 0 4px">Nhập tuổi thai để bỏ bớt câu hỏi không cần thiết.</p>' : '')
       : (!okAge(a, dt) && S.some(s => s.hoi.some(q => q.ntu != null || q.nden != null)) ? '<p class="mut small" style="margin:0 0 4px">Nhập ngày sinh của bé ở ô phía trên để bỏ bớt câu hỏi không cần thiết.</p>' : ''))
+    + (gopN > 0 ? '<p class="mut small" style="margin:0 0 4px">Đã bỏ ' + gopN + ' câu hỏi trùng vì ' + (be ? 'chọn nhiều dấu hiệu' : 'bạn chọn nhiều triệu chứng') + '.</p>' : '')
+    + (TL.cu && ids.some(id => Object.keys(answers[id] || {}).length) ? '<p class="note">Câu trả lời lúc ' + gioPhut(TL.cu) + ' được giữ lại. Nếu tình trạng đã thay đổi, bấm “Làm lại”.</p>' : '')
     + qhtml
     + '<div class="qact"><button class="btn sm" type="button" data-none>' + noneT + '</button><button class="btn sm ghost" type="button" data-reset>Làm lại</button></div>'
     + addRow
@@ -716,23 +881,28 @@ $('#tc-body').addEventListener('click', async e => {
   if (b) {
     const id = b.dataset.id, i = b.dataset.q, v = b.dataset.v === '1' ? true : b.dataset.v === '0' ? false : 'u';
     if (i === 'c') { const k = ckey(byId[ids[0]].dt); if (answers[k] === v) delete answers[k]; else answers[k] = v; }
-    else { const A = answers[id] || (answers[id] = {}); if (A[i] === v) delete A[i]; else A[i] = v; }
-    renderTC([id, i, b.dataset.v]); return;
+    else {
+      const g = ga(), q = setEval(ids, g).ds.find(x => x.s.id === id).qs.find(x => String(x.i) === i), bo = ansOf(id, q, g) === v;
+      [{ id, i }, ...q.trung].forEach(x => { const A = answers[x.id] || (answers[x.id] = {}); if (bo) delete A[x.i]; else A[x.i] = v; });
+    }
+    luuTL(); renderTC([id, i, b.dataset.v]); return;
   }
   const g = ga();
   if (e.target.closest('[data-none]')) {
     const k = ckey(byId[ids[0]].dt); if (answers[k] === undefined) answers[k] = false;
-    ids.forEach(id => { const A = answers[id] || (answers[id] = {}); tcQs(byId[id], g).forEach(q => { if (A[q.i] === undefined && !isAuto(q, g)) A[q.i] = false; }); });
-    renderTC(); return;
+    // chỉ đánh dấu Không cho câu đang hiện trên màn hình
+    setEval(ids, g).ds.forEach(({ s, qs }) => qs.forEach(q => { if (ansOf(s.id, q, g) === undefined) [{ id: s.id, i: q.i }, ...q.trung].forEach(x => { (answers[x.id] || (answers[x.id] = {}))[x.i] = false; }); }));
+    luuTL(); renderTC(); return;
   }
-  if (e.target.closest('[data-reset]')) { delete answers[ckey(byId[ids[0]].dt)]; ids.forEach(id => { answers[id] = {}; }); renderTC(); return; }
+  if (e.target.closest('[data-reset]')) { delete answers[ckey(byId[ids[0]].dt)]; ids.forEach(id => { answers[id] = {}; }); luuTL(); renderTC(); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { setIds(ids.filter(x => x !== rm.dataset.rm)); return; }
   const ad = e.target.closest('[data-add]'); if (ad) { setIds([...ids, ad.dataset.add]); return; }
   if (e.target.closest('[data-print]')) { window.print(); return; }
   if (e.target.closest('[data-copy]')) {
     const msg = $('[data-copymsg]', $('#tc-body'));
     const ok = await copyText(summaryText(ids));
-    if (msg) msg.textContent = ok ? 'Đã chép tóm tắt. Mở Zalo hoặc tin nhắn, dán và gửi cho bác sĩ.' : 'Máy không cho chép tự động. Hãy chụp màn hình phần gợi ý để gửi bác sĩ.';
+    const nang = setEval(ids, g).shown >= 3;
+    if (msg) msg.textContent = ok ? (nang ? 'Đã chép tóm tắt, bạn có thể dán vào Ghi chú. Hãy đi ngay, đến viện mở ra cho bác sĩ xem.' : 'Đã chép tóm tắt. Mở Zalo hoặc tin nhắn, dán và gửi cho bác sĩ.') : 'Máy không cho chép tự động. Hãy chụp màn hình phần gợi ý để ' + (nang ? 'đưa bác sĩ ở bệnh viện.' : 'gửi bác sĩ.');
   }
 });
 
