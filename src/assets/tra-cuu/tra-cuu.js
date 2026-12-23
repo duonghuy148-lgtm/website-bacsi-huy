@@ -739,7 +739,7 @@ function gioPK() {
   const ca = k => (H.find(h => h.days.includes((n.getUTCDay() + k) % 7)) || { slots: [] }).slots;
   const ph = t => +t.slice(0, 2) * 60 + +t.slice(3), chu = c => c.map(x => x[0].replace(/^0/, '') + '–' + x[1]).join(' và ');
   const con = ca(0).filter(x => ph(x[1]) - 15 > nay), mai = ca(1);
-  if (con.length) return '<p class="gio">Phòng khám còn mở hôm nay: <b>' + chu(con) + '</b>. ' + esc(LH.pk || '') + '</p>';
+  if (con.length) return '<p class="gio">Phòng khám ' + (ph(con[0][0]) <= nay ? 'đang mở' : 'mở') + ' hôm nay: <b>' + chu(con) + '</b>. ' + esc(LH.pk || '') + '</p>';
   return '<p class="gio">Phòng khám đã hết giờ hôm nay' + (mai.length ? ', ngày mai mở <b>' + chu(mai) + '</b>' : '') + '. Không chờ được thì đến bệnh viện.</p>';
 }
 const NGHE = '<p class="g113">Cần người lắng nghe: đường dây Ngày Mai <a href="tel:' + NGAYMAI.so + '">' + NGAYMAI.hien + '</a>, ' + NGAYMAI.gio + '.</p>';
