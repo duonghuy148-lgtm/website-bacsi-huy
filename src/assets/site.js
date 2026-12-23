@@ -137,9 +137,20 @@
     var si = sf.querySelector("input"), sbox = document.getElementById("symSug"), sflag = sf.querySelector(".sym-flag"), sTool = sf.getAttribute("action");
     var sTK = null, sLoading = false, sRes = [], sAct = -1;
     var sClose = function () { sbox.hidden = true; si.setAttribute("aria-expanded", "false"); si.removeAttribute("aria-activedescendant"); sAct = -1; };
+    // Tuổi thai đã lưu ở trang công cụ (tk-edd): trước tuần 24, gõ "không thấy thai máy" chưa phải báo động.
+    var sTuan = function () {
+      try {
+        var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(localStorage.getItem("tk-edd") || "");
+        var w = m ? Math.floor((280 - (new Date(+m[1], m[2] - 1, +m[3]) - new Date()) / 864e5) / 7) : 0;
+        return w >= 2 && w <= 44 ? w : undefined;
+      } catch (e) {}
+    };
     var sFlag = function () {
-      var k = sTK && si.value.trim() ? sTK.flagOf(si.value) : "";
-      if (sflag) { sflag.innerHTML = k ? sTK.FLAG[k] : ""; sflag.hidden = !k; }
+      var k = sTK && si.value.trim() ? sTK.flagOf(si.value, sTuan()) : "";
+      if (!sflag) return;
+      sflag.innerHTML = k ? sTK.FLAG[k].replace(/href="#/g, 'href="' + sTool + "#") : "";
+      sflag.dataset.k = k;
+      sflag.hidden = !k;
     };
     var sDraw = function () {
       sFlag();

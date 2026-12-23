@@ -1,0 +1,76 @@
+---
+# Trang riêng cho từng triệu chứng. Dữ liệu và đường dẫn: src/_data/trieuChung.mjs
+layout: base.njk
+pagination:
+  data: trieuChung.ds
+  size: 1
+  alias: t
+  addAllPagesToCollections: true
+permalink: "{{ t.url }}"
+khongNoi: true
+eleventyComputed:
+  title: "{{ t.tieuDe | safe }}"
+  description: "{{ t.moTa | safe }}"
+  updated: "{{ trieuChung.capNhat }}"
+---
+{% macro dong(ds) %}<ul>{% for x in ds %}<li><b>{{ x.q }}</b>{{ x.g }}</li>{% endfor %}</ul>{% endmacro %}
+{% set nang = t.muc >= 3 %}
+<script type="application/ld+json">
+[{"@context":"https://schema.org","@type":"MedicalWebPage","name":{{ t.tieuDe | dump | safe }},"description":{{ t.moTa | dump | safe }},"inLanguage":"vi","url":{{ (site.url + t.url) | dump | safe }},"dateModified":"{{ trieuChung.capNhat }}","about":{"@type":"MedicalSymptom","name":{{ t.ten | dump | safe }}},"author":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ (site.url + "/#gioi-thieu") | dump | safe }}},{% if trieuChung.duyet %}"lastReviewed":"{{ trieuChung.duyet }}","reviewedBy":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ (site.url + "/#gioi-thieu") | dump | safe }}},{% endif %}"publisher":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ site.url | dump | safe }}}},
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":{{ (site.url + "/") | dump | safe }}},{"@type":"ListItem","position":2,"name":"Triệu chứng","item":{{ (site.url + "/trieu-chung/") | dump | safe }}},{"@type":"ListItem","position":3,"name":{{ t.ten | dump | safe }}}]}]
+</script>
+<section class="article tc-page">
+  <div class="wrap post-layout">
+    <div style="min-width:0">
+      <nav class="crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>›</span><a href="/trieu-chung/">Triệu chứng</a><span>›</span><span>{{ t.ten }}</span></nav>
+      <h1>{{ t.tieuDe }}</h1>
+      <div class="meta"><span>{{ site.doctorName }}</span><span>Cập nhật ngày <time datetime="{{ trieuChung.capNhat }}">{{ trieuChung.capNhat | ngay }}</time></span>{% if trieuChung.duyet %}<span>Bác sĩ duyệt ngày {{ trieuChung.duyet | ngay }}</span>{% endif %}</div>
+      {% if isPreview and not trieuChung.duyet %}<p class="ph-box">Bản xem thử, chờ bác sĩ duyệt. Trang này chưa có trên web chính.</p>{% endif %}
+      <p class="tc-tom">{{ t.tom }}</p>
+      {% if not nang %}<div class="tc-hoi"><p><b>Trường hợp của bạn nên làm gì?</b> Trả lời vài câu Có/Không để nhận gợi ý.</p><a class="btn" href="{{ t.congCu }}">Bắt đầu kiểm tra</a></div>{% endif %}
+
+      <section class="tc-muc m4"><h2>Gọi 115 ngay{% if t.muc < 4 %} khi{% endif %}</h2>
+        {% if t.muc == 4 %}<p>{{ t.ten }} là cấp cứu. Gọi 115 ngay và làm theo hướng dẫn bên dưới trong lúc chờ.</p>
+        {% else %}{% if t.dauHieu[4].length %}{{ dong(t.dauHieu[4]) }}{% endif %}<p>{% if t.dauHieu[4].length %}Hoặc khi {% else %}Khi {% endif %}{{ t.capCuu }}.</p>{% endif %}
+        <p class="tc-goi"><a class="btn" href="tel:115">Gọi 115</a><span>Không gọi được 115 thì gọi <a href="tel:113">113</a>.</span></p>
+      </section>
+      {% if t.muc == 3 or t.dauHieu[3].length %}<section class="tc-muc m3"><h2>Đi khám ngay{% if t.muc < 3 %} khi{% endif %}</h2>
+        {% if t.muc == 3 %}<p>{{ t.ten }} luôn cần đi khám ngay, không chờ đến lịch hẹn{% if t.dauHieu[3].length %}, nhất là khi{% endif %}{{ ":" if t.dauHieu[3].length else "." }}</p>{% endif %}
+        {% if t.dauHieu[3].length %}{{ dong(t.dauHieu[3]) }}{% endif %}
+        <p class="tc-goi"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=b%E1%BB%87nh%20vi%E1%BB%87n" target="_blank" rel="noopener">Tìm bệnh viện gần nhất</a></p>
+      </section>{% endif %}
+      {% if t.muc < 3 and (t.muc == 2 or t.dauHieu[2].length) %}<section class="tc-muc m2"><h2>Khám trong hôm nay{% if t.dauHieu[2].length %} khi{% endif %}</h2>
+        {% if t.dauHieu[2].length %}{{ dong(t.dauHieu[2]) }}{% endif %}
+        {% if t.muc == 2 %}<p>{% if t.tuTuan %}Từ tuần {{ t.tuTuan }}, kể{% else %}Kể{% endif %} cả khi không có dấu hiệu nào ở trên, vẫn nên khám trong hôm nay, chậm nhất trong 24 giờ.</p>{% endif %}
+      </section>{% endif %}
+      {% if t.muc == 1 %}<section class="tc-muc m1"><h2>Theo dõi tại nhà khi</h2><p>Không có dấu hiệu nào ở trên. Thử các cách bên dưới và kể với bác sĩ ở lần khám tới. Có thêm dấu hiệu thì đi khám.</p></section>{% endif %}
+      {% if t.theoTuan.length %}<section class="tc-muc m1"><h2>Theo tuần thai</h2><ul>{% for x in t.theoTuan %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+
+      <div class="prose tc-prose">
+        <h2>{{ "Cần làm ngay" if nang else "Bạn có thể làm gì" }}</h2>
+        <ul>{% for x in t.lam %}<li>{{ x }}</li>{% endfor %}</ul>
+        {% if t.luu %}<p class="tc-luu">{{ t.luu }}</p>{% endif %}
+        <h2>Có thể do</h2>
+        <dl class="tc-do">{% for x in t.nn %}<div><dt>{{ x[0] }}</dt><dd>{{ x[1] }}</dd></div>{% endfor %}</dl>
+        {% if nang %}<p><a href="{{ t.congCu }}">Mở trang này trong công cụ tra cứu</a></p>{% endif %}
+        {% set bai = trieuChung.baiCho(collections.posts, t, 3) %}
+        {% if bai.length %}<h2>Bài viết của bác sĩ</h2>
+        <ul>{% for p in bai %}<li><a href="{{ p.url }}">{{ p.data.title }}</a></li>{% endfor %}</ul>{% endif %}
+        {% if t.lq.length %}<h2>Triệu chứng liên quan</h2>
+        <p class="tc-lq">{% for x in t.lq %}<a href="{{ x.url }}">{{ x.ten }}</a>{% endfor %}</p>{% endif %}
+        <h2>Nguồn tham khảo</h2>
+        <ul class="tc-nguon">{% for n in t.nguon %}<li><a href="{{ n.url }}" target="_blank" rel="noopener">{{ n.to }}: {{ n.ten }}</a>{% if n.nam %} ({{ n.nam }}){% endif %}</li>{% endfor %}</ul>
+      </div>
+      <p class="small" style="margin-top:1.4rem">Thông tin để tham khảo, không thay thế khám bác sĩ. Nếu bạn lo lắng hoặc triệu chứng nặng lên, hãy đi khám dù gợi ý ở mức nào.</p>
+      {% if not nang %}<aside class="doc-card" aria-label="Hỏi bác sĩ">
+        <div class="doc-card-head"><span class="mark" aria-hidden="true">MH</span><div><p class="doc-name"><a href="/#gioi-thieu">{{ site.doctorName }}</a></p><p class="small">{{ site.title }}, {{ site.department }}, {{ site.hospital }}</p></div></div>
+        <p style="margin-bottom:.9rem">Cần hỏi thêm, bạn nhắn Zalo để được tư vấn miễn phí. Khi có dấu hiệu gọi 115 hoặc đi khám ngay, đừng chờ trả lời tin nhắn.</p>
+        <div class="doc-actions"><a class="btn zalo-btn" href="{% if site.zalo %}https://zalo.me/{{ site.zalo }}{% else %}/#dat-lich{% endif %}">Nhắn Zalo</a><a class="btn ghost" href="/#dat-lich">Đăng ký khám</a></div>
+      </aside>{% endif %}
+    </div>
+    <aside class="side">
+      <div class="box"><h4>Tra cứu triệu chứng</h4><p class="small" style="margin-bottom:.8rem">Chọn một hay nhiều triệu chứng, trả lời vài câu để biết nên theo dõi, đi khám hay gọi 115.</p><a class="btn sm" href="{{ t.congCu }}">Mở công cụ</a></div>
+      <div class="box"><h4>Cần nhớ</h4><ul><li><a href="/tra-cuu-trieu-chung-thai-ky/#nguy-hiem">Dấu hiệu nguy hiểm</a></li><li><a href="/trieu-chung/">Tất cả triệu chứng</a></li><li><a href="/bai-viet/">Bài viết của bác sĩ</a></li></ul></div>
+    </aside>
+  </div>
+</section>
