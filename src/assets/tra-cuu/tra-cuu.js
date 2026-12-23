@@ -17,6 +17,7 @@ const DATA_DIR = LH.data || 'data/';
 const TT = document.title || 'Tra cứu triệu chứng thai kỳ';
 const SUF = TT.includes(' | ') ? TT.slice(TT.indexOf(' | ')) : '';
 const TEN = LH.ten || 'Mẹ bầu tra cứu';
+const TRANG = (() => { try { return JSON.parse(LH.trang || '{}'); } catch (e) { return {}; } })();
 const bsLinks = () => (LH.zalo ? '<a href="' + esc(LH.zalo) + '" target="_blank" rel="noopener">Nhắn Zalo ' + esc(LH.bs || 'bác sĩ') + '</a>' : '') + (LH.datLich ? '<a href="' + esc(LH.datLich) + '">Đăng ký khám</a>' : '');
 const D = { tc: [], tuan: [], tv: [], nhom: [], nguon: [], gd: [], chung: null };
 let byId = {}, srcById = {}, srcNum = {}, tvById = {}, weekBy = {};
@@ -805,7 +806,8 @@ function renderTC(keepFocus) {
       + '<div class="blk"><h3>' + (s0.muc >= 3 ? 'Cần làm ngay' : 'Bạn có thể làm gì') + '</h3><ul class="care">' + s0.lam.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'
       + (s0.luu ? '<div class="blk note">' + esc(s0.luu) + '</div>' : '')
       + (s0.lq && s0.lq.length ? '<div class="blk"><h3>Triệu chứng liên quan</h3><div class="chips">' + s0.lq.map(x => byId[x]).filter(Boolean).map(chip).join('') + '</div></div>' : '')
-      + '<div class="blk"><h3>Nguồn</h3>' + srcLinks(s0.src) + '</div>';
+      + '<div class="blk"><h3>Nguồn</h3>' + srcLinks(s0.src) + '</div>'
+      + (TRANG[s0.id] ? '<p class="trang"><a href="' + esc(TRANG[s0.id]) + '">Trang riêng về triệu chứng này</a>, dễ gửi cho người thân.</p>' : ''); /* website: trang /trieu-chung/… */
   body.innerHTML = head
     + '<div class="tgrid"><div class="card"><div class="qhead"><h2>Trả lời nhanh</h2><span class="mut small">' + (total - open) + '/' + total + ' câu</span></div>'
     + (dt !== 'thai' && okAge(a, dt) ? ageNote(a.d, dt) : '')

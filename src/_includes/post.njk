@@ -26,6 +26,7 @@ layout: base.njk
       <div class="prose">
         {{ content | safe }}
       </div>
+      {% set tcb = trieuChung.chuaBai(title, category, 3) %}{% if tcb.length %}<p class="tc-bai"><b>Đang có triệu chứng?</b> Xem khi nào cần đi khám: {% for t in tcb %}<a href="{{ t.url }}">{{ t.ten }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
       {% if isDiary %}<p class="diary-note">Câu chuyện có thật. Để giữ bí mật cho người bệnh, bài viết đã lược bỏ tên, tuổi, thời gian, nơi ở và mọi chi tiết có thể nhận ra người bệnh.{% if consent %} Người bệnh và gia đình đã đồng ý cho bác sĩ chia sẻ câu chuyện này.{% endif %}</p>{% endif %}
       <aside class="doc-card" aria-label="Bác sĩ phụ trách bài viết">
         <div class="doc-card-head">

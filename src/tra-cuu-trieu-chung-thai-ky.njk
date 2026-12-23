@@ -36,7 +36,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 {"@context":"https://schema.org","@type":"MedicalWebPage","name":{{ title | dump | safe }},"description":{{ description | dump | safe }},"url":{{ (site.url + page.url) | dump | safe }},"inLanguage":"vi","author":{"@type":"Physician","name":{{ site.doctorName | dump | safe }},"url":{{ site.url | dump | safe }}}}
 </script>
 </head>
-<body data-data="/assets/tra-cuu/data/" data-ver="{{ '/assets/tra-cuu/data/' | assetHash }}" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}"{% if site.hoursConfirmed %} data-gio="{{ site.hours | dump }}" data-pk="{{ site.clinicName }}, {{ site.clinicAddress }}."{% endif %} data-ten="Tra cứu triệu chứng thai kỳ ({{ site.url | replace('https://', '') }})">
+<body data-data="/assets/tra-cuu/data/" data-ver="{{ '/assets/tra-cuu/data/' | assetHash }}" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}"{% if site.hoursConfirmed %} data-gio="{{ site.hours | dump }}" data-pk="{{ site.clinicName }}, {{ site.clinicAddress }}."{% endif %} data-trang="{{ trieuChung.duongDan | dump }}" data-ten="Tra cứu triệu chứng thai kỳ ({{ site.url | replace('https://', '') }})">
 <div class="strip"><div class="wrap"><span><b>Không thay thế khám bác sĩ.</b><span class="opt"> Thông tin chỉ để tham khảo.</span></span><span>Cấp cứu: <a href="tel:115">gọi 115</a></span></div></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Về trang chủ {{ site.doctorName }}">
@@ -406,7 +406,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
       <a class="brand" href="/"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }}</small></span></a>
       <p>{{ site.department }}, {{ site.hospital }}. Theo dõi thai kỳ, tư vấn phẫu thuật phụ khoa, tư vấn online miễn phí.</p>
     </div>
-    <div><h3>Liên kết nhanh</h3><ul><li><a href="/">Trang chủ</a></li><li><a href="/#dat-lich">Đăng ký khám</a></li><li><a href="/hoi-dap/">Đặt câu hỏi cho bác sĩ</a></li><li><a href="/bai-viet/">Bài viết của bác sĩ</a></li></ul></div>
+    <div><h3>Liên kết nhanh</h3><ul><li><a href="/">Trang chủ</a></li><li><a href="/#dat-lich">Đăng ký khám</a></li><li><a href="/hoi-dap/">Đặt câu hỏi cho bác sĩ</a></li><li><a href="/trieu-chung/">Danh sách triệu chứng</a></li><li><a href="/bai-viet/">Bài viết của bác sĩ</a></li></ul></div>
     <div><h3>Liên hệ</h3><ul><li>{{ site.clinicName }}</li><li>{{ site.clinicAddress }}</li><li>Hotline/Zalo: <a href="tel:{{ site.phone | replace(' ', '') }}">{{ site.phone }}</a></li>{% if site.facebook %}<li><a href="{{ site.facebook }}" target="_blank" rel="noopener">Facebook bác sĩ</a></li>{% endif %}</ul></div>
   </div>
   {% if site.clinicLicense and site.clinicLicense.indexOf('[') == -1 %}<p class="ft-legal">Giấy phép hoạt động phòng khám: {{ site.clinicLicense }}</p>{% endif %}

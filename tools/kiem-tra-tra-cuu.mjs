@@ -8,6 +8,7 @@
 //   4. Câu tìm kiếm thường gặp phải ra đúng triệu chứng.
 //   5. Mức cần giữ (GIU): những câu bác sĩ đã xếp, tuần thai nào thì ra mức nào.
 //   6. Trang "Dấu hiệu nguy hiểm": mỗi dòng phải khớp câu hỏi và mức trong dữ liệu.
+//   7. Trang riêng của từng triệu chứng (/trieu-chung/…): đủ trang, đủ dấu hiệu, đúng mức.
 // Có lỗi thì in từng dòng và thoát với mã 1. Lệnh `npm run build` không chạy bộ này, nên bài viết vẫn đăng bình thường.
 import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
@@ -406,6 +407,20 @@ for (const [ids, tra, theo] of GIU) for (const [w, m] of Object.entries(theo)) {
     [...li.matchAll(/href="#tc-([a-z-]+)"/g)].forEach((x) => can(byId[x[1]], `Dấu hiệu nguy hiểm “${chu}”: liên kết tới ${x[1]} không có`));
   }
   can(soDong >= 80, `Chỉ đọc được ${soDong} dòng dấu hiệu nguy hiểm`);
+}
+
+/* ---------- 7. trang riêng của từng triệu chứng ---------- */
+{
+  const { default: tao } = await import(new URL("src/_data/trieuChung.mjs", R)), { ds } = tao();
+  tc.filter((s) => s.dt !== "be").forEach((s) => can(ds.some((t) => t.id === s.id), `Triệu chứng ${s.id} chưa có đường dẫn trong src/_data/trieuChung.mjs`));
+  can(ds.every((t) => t.dt !== "be"), "Mục Em bé không tạo trang riêng");
+  can(new Set(ds.map((t) => t.url)).size === ds.length, "Có hai trang riêng trùng đường dẫn");
+  ds.forEach((t) => {
+    can(/^\/trieu-chung\/[a-z0-9-]+\/$/.test(t.url), `Trang riêng ${t.id}: đường dẫn không hợp lệ ${t.url}`);
+    can(t.moTa.length >= 60 && t.moTa.length <= 166, `Trang riêng ${t.id}: mô tả dài ${t.moTa.length} ký tự`);
+    // Mỗi câu hỏi phải có mặt trong danh sách dấu hiệu của trang, ở đúng mức.
+    byId[t.id].hoi.forEach((q) => can(t.dauHieu[q.m].some((x) => x.q.toLowerCase().endsWith(q.q.toLowerCase())), `Trang riêng ${t.id}: thiếu dấu hiệu “${q.q}”`));
+  });
 }
 
 for (const x of nhac) console.log("Lưu ý:", x);

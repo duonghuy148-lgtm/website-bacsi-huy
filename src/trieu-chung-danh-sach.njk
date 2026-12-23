@@ -1,0 +1,20 @@
+---
+# Danh sách trang riêng của từng triệu chứng. Dữ liệu: src/_data/trieuChung.mjs
+layout: base.njk
+permalink: /trieu-chung/
+khongNoi: true
+title: "Triệu chứng khi mang thai và sau sinh"
+description: "Từng triệu chứng hay gặp khi mang thai và sau sinh: dấu hiệu cần gọi 115, đi khám ngay, khám trong hôm nay hay theo dõi tại nhà, kèm nguồn y khoa."
+eleventyComputed:
+  updated: "{{ trieuChung.capNhat }}"
+---
+{% set MUC = ["", "Thường gặp", "Khám trong hôm nay", "Đi khám ngay", "Gọi 115"] %}
+<section>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>›</span><span>Triệu chứng</span></nav>
+    <div class="sec-head" style="margin-top:1rem"><div><h1 style="font-size:clamp(1.9rem,4.5vw,2.5rem)">Triệu chứng khi mang thai và sau sinh</h1><p>Chọn một triệu chứng để xem dấu hiệu cần gọi 115, đi khám ngay hay theo dõi tại nhà.</p></div><a class="btn" href="/tra-cuu-trieu-chung-thai-ky/">Trả lời vài câu để nhận gợi ý</a></div>
+    {% for n in trieuChung.nhom %}<h2 class="tc-h2" id="{{ n.dt }}">{{ n.ten }}</h2>
+    <ul class="tc-ds">{% for t in n.ds %}<li><a href="{{ t.url }}"><b>{{ t.ten }}</b><span class="m{{ t.muc }}">{{ MUC[t.muc] }}</span></a></li>{% endfor %}</ul>{% endfor %}
+    <p class="small" style="margin-top:1.6rem">Nhãn bên phải là mức khi không kèm dấu hiệu nào khác. Đang khó thở nặng, ra máu ồ ạt, co giật, ngất: <a href="tel:115">gọi 115</a> ngay.</p>
+  </div>
+</section>
