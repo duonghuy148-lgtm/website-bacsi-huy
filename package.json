@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "eleventy",
-    "start": "eleventy --serve"
+    "start": "eleventy --serve",
+    "kiem-tra": "node tools/kiem-tra-tra-cuu.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.2"

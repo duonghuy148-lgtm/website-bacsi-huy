@@ -644,7 +644,8 @@ function ansOf(id, q, g) {
 }
 // Luật kết hợp khi có nhiều triệu chứng cùng lúc: mức m, lý do t.
 // all + any: có đủ all và ít nhất một trong any; pick + n: có từ n triệu chứng trong pick.
-// tu, den: từ tuần tu, trước tuần den; chưa nhập tuổi thai thì vẫn áp dụng, trừ khi có ct (chỉ áp dụng khi đã biết tuổi thai).
+// tu, den: từ tuần tu, trước tuần den; chưa nhập tuổi thai thì vẫn áp dụng, trừ khi có ct (chỉ áp dụng khi đã biết tuổi thai)
+// hoặc kt (chưa biết tuổi thai thì dùng mức kt, kèm lời nhắc nhập tuổi thai).
 const COMBO = [
   // Bác sĩ duyệt ngày 19/12/2026.
   { all: ['ra-mau'], any: ['chong-mat'], m: 4, t: 'Ra máu kèm choáng, chóng mặt: có thể đang mất máu nhiều.' },
@@ -657,7 +658,7 @@ const COMBO = [
   // Bản nháp 23/12/2026, chờ bác sĩ duyệt. Mức không cao hơn câu "Kèm …" đã có trong trang từng triệu chứng; câu đó xếp Gọi 115
   // thì cặp chỉ ra Đi khám ngay, vì chọn hai triệu chứng chưa chắc đã là mức nặng nhất (câu Gọi 115 vẫn hiện để trả lời tiếp).
   // Mang thai
-  { all: ['ra-mau'], any: ['dau-bung', 'go-bung'], m: 3, t: 'Ra máu kèm đau bụng hoặc gò bụng: cần loại trừ dọa sảy, thai ngoài tử cung, nhau bong non, chuyển dạ sớm.' },
+  { all: ['ra-mau'], any: ['dau-bung', 'go-bung', 'dau-chau'], m: 3, t: 'Ra máu kèm đau bụng, đau vùng chậu hoặc gò bụng: cần loại trừ dọa sảy, thai ngoài tử cung, nhau bong non, chuyển dạ sớm.' },
   { all: ['ra-mau'], any: ['sot'], m: 3, t: 'Ra máu kèm sốt: có thể nhiễm trùng, cần điều trị sớm.' },
   { all: ['nga'], any: ['ra-mau', 'dau-bung', 'go-bung'], m: 3, t: 'Ra máu, đau bụng hoặc gò bụng sau té ngã, va đập: cần loại trừ nhau bong non.' },
   { all: ['dau-bung'], any: ['chong-mat'], m: 3, t: 'Đau bụng kèm chóng mặt: cần loại trừ chảy máu trong ổ bụng. Nếu choáng, ngất hoặc đau dữ dội, gọi 115.' },
@@ -669,13 +670,14 @@ const COMBO = [
   { all: ['dau-nguc'], any: ['chong-mat', 'sot'], m: 3, t: 'Đau ngực, hồi hộp kèm choáng hoặc sốt: cần khám tim phổi ngay. Nếu đau dữ dội hoặc ngất, gọi 115.' },
   { all: ['sot'], any: ['tieu-buot'], m: 3, t: 'Sốt kèm tiểu buốt: nghi viêm thận bể thận, thường cần nhập viện.' },
   { all: ['sot'], any: ['dau-tren-ron'], m: 3, t: 'Sốt kèm đau trên rốn, dưới sườn phải: có thể do bệnh gan mật, viêm tụy.' },
-  { all: ['buon-non'], any: ['dau-dau', 'phu'], tu: 20, ct: 1, m: 3, t: 'Từ tuần 20, nôn kèm đau đầu hoặc phù thường không phải nghén: cần loại trừ tiền sản giật.' },
-  { all: ['buon-non'], any: ['dau-tren-ron'], tu: 28, ct: 1, m: 3, t: '3 tháng cuối, nôn kèm đau trên rốn: cần loại trừ tiền sản giật, bệnh gan thai kỳ.' },
+  { all: ['huyet-ap'], any: ['dau-dau', 'nhin-mo', 'dau-tren-ron', 'phu'], den: 20, ct: 1, m: 3, t: 'Huyết áp cao kèm đau đầu, nhìn mờ, đau trên rốn hoặc phù: cần khám ngay, kể cả khi thai chưa đến tuần 20.' },
+  { all: ['buon-non'], any: ['dau-dau', 'phu'], tu: 20, kt: 2, m: 3, t: 'Từ tuần 20, nôn kèm đau đầu hoặc phù thường không phải nghén: cần loại trừ tiền sản giật.' },
+  { all: ['buon-non'], any: ['dau-tren-ron'], tu: 28, kt: 2, m: 3, t: 'Ở 3 tháng cuối, nôn kèm đau trên rốn: cần loại trừ tiền sản giật, bệnh gan thai kỳ.' },
   { all: ['go-bung'], any: ['tieu-chay', 'dau-lung', 'dau-chau', 'khi-hu'], den: 37, m: 2, t: 'Trước tuần 37, gò bụng kèm đau lưng, đau vùng chậu, tiêu chảy hoặc khí hư thay đổi có thể là dấu hiệu sinh non. Nếu cơn gò đều, ra máu hoặc ra nước, đi khám ngay.' },
   { all: ['kho-tho'], any: ['phu', 'mat-ngu', 'cam-lanh'], m: 2, t: 'Khó thở kèm phù, mất ngủ hoặc ho cảm: cần khám tim phổi. Nếu khó thở khi nằm hoặc nặng dần, đi khám ngay.' },
   { all: ['buon-non'], any: ['chong-mat', 'tieu-chay'], m: 2, t: 'Nôn kèm chóng mặt hoặc tiêu chảy: dễ mất nước.' },
   { all: ['tieu-buot'], any: ['dau-lung', 'dau-bung', 'khi-hu'], m: 2, t: 'Tiểu buốt, tiểu nhiều kèm đau lưng, đau bụng hoặc khí hư thay đổi: cần xét nghiệm nước tiểu và khám phụ khoa.' },
-  { all: ['dau-dau'], any: ['te-tay', 'o-nong'], tu: 20, ct: 1, m: 2, t: 'Từ tuần 20, đau đầu kèm tê tay hoặc ợ nóng, đau vùng dạ dày: nên đo huyết áp và khám trong hôm nay.' },
+  { all: ['dau-dau'], any: ['te-tay', 'o-nong'], tu: 20, kt: 2, m: 2, t: 'Từ tuần 20, đau đầu kèm tê tay hoặc ợ nóng, đau vùng dạ dày: nên đo huyết áp và khám trong hôm nay.' },
   // Mẹ sau sinh
   { all: ['ss-ra-mau'], any: ['ss-chong-mat', 'ss-kho-tho'], m: 3, t: 'Ra máu sau sinh kèm chóng mặt, khó thở: có thể đang mất máu nhiều. Nếu máu thấm ướt một băng vệ sinh trong khoảng 1 giờ, choáng hoặc ngất, gọi 115.' },
   { all: ['ss-ra-mau'], any: ['ss-sot'], m: 3, t: 'Ra máu, sản dịch kèm sốt: có thể là nhiễm trùng tử cung.' },
@@ -689,7 +691,7 @@ const COMBO = [
   { all: ['be-kho-tho'], any: ['be-sot', 'be-bu-kem', 'be-ho'], m: 3, t: 'Thở nhanh, khó thở kèm sốt, bú kém hoặc ho: cần loại trừ viêm phổi, nhiễm trùng nặng.' },
   { all: ['be-ron'], any: ['be-sot', 'be-bu-kem'], m: 3, t: 'Rốn đỏ, chảy dịch kèm sốt hoặc bú kém: nhiễm trùng có thể đã lan rộng.' },
   { all: ['be-bu-kem'], any: ['be-sot', 'be-non', 'be-tieu-chay', 'be-ho', 'be-da', 'be-khoc', 'be-tua'], m: 2, t: 'Bú kém kèm dấu hiệu khác: cần cho bé khám trong hôm nay, nhất là bé dưới 3 tháng.' },
-  { all: ['be-khoc'], any: ['be-sot', 'be-non', 'be-tieu-chay'], m: 2, t: 'Khóc nhiều kèm sốt, nôn hoặc tiêu chảy: khóc có thể do bệnh.' },
+  { all: ['be-khoc'], any: ['be-sot', 'be-non', 'be-tieu-chay', 'be-da'], m: 2, t: 'Khóc nhiều kèm sốt, nôn, tiêu chảy hoặc phát ban: khóc có thể do bệnh.' },
   { all: ['be-sot'], any: ['be-ho', 'be-da'], m: 2, t: 'Sốt kèm ho hoặc phát ban: cần cho bé khám trong hôm nay. Bé dưới 3 tháng sốt từ 38°C thì đi khám ngay.' }
 ];
 function comboOf(ids, g) {
@@ -698,7 +700,7 @@ function comboOf(ids, g) {
     if (okGA(g) && ((r.tu && g.w < r.tu) || (r.den && g.w >= r.den))) return false;
     if (r.pick) return r.pick.filter(x => ids.includes(x)).length >= r.n;
     return r.all.every(x => ids.includes(x)) && r.any.some(x => ids.includes(x));
-  }).sort((a, b) => b.m - a.m);
+  }).map(r => (r.kt && !okGA(g) ? { ...r, m: r.kt, t: r.t + ' Nhập tuổi thai để có gợi ý đúng hơn.' } : r)).sort((a, b) => b.m - a.m);
 }
 // Câu hỏi thật sự hiện ra khi chọn nhiều triệu chứng: câu giống hệt nhau chỉ hỏi một lần (trung: các câu dùng chung câu trả lời);
 // câu "Kèm …" hỏi về triệu chứng đã chọn (kem) thì bỏ khi luật kết hợp đã cho mức bằng hoặc cao hơn, vì trả lời gì mức cũng không đổi.

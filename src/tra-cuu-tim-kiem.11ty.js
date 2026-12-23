@@ -9,6 +9,7 @@
 // chỉ là chuyển sang trang công cụ (?q=) để tìm ở đó.
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { layKhoi, ghepHang } from "../tools/tra-cuu-khoi.mjs";
 
 export const data = {
   permalink: "/assets/tra-cuu/tim-kiem.js",
@@ -17,26 +18,10 @@ export const data = {
 
 const doc = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-// Câu `const NAME = …;` đầy đủ (có thể nhiều dòng): đếm ngoặc, bỏ qua nội dung chuỗi.
-function layHang(src, name) {
-  const m = new RegExp(`^const ${name} = `, "m").exec(src);
-  if (!m) return null;
-  let sau = 0, q = "";
-  for (let i = m.index + m[0].length; i < src.length; i++) {
-    const c = src[i];
-    if (q) { if (c === "\\") i++; else if (c === q) q = ""; continue; }
-    if (c === "'" || c === '"' || c === "`") q = c;
-    else if ("([{".includes(c)) sau++;
-    else if (")]}".includes(c)) sau--;
-    else if (c === ";" && sau === 0) return { ten: name, i: m.index, text: src.slice(m.index, i + 1) };
-  }
-  return null;
-}
-
 function dung(hang, block) {
   return `/* Tự tạo khi build từ src/assets/tra-cuu/tra-cuu.js (src/tra-cuu-tim-kiem.11ty.js). Đừng sửa tay. */
 window.TCTimKiem = (() => {
-${hang.map((h) => h.text).join("\n")}
+${hang}
 let DT = "thai";
 try { const s = localStorage.getItem("tk-dt"); if (s === "me" || s === "be") DT = s; } catch (e) {}
 const D = { tc: [], tv: [] };
@@ -71,19 +56,10 @@ export function render() {
     return "window.TCTimKiem = null;\n";
   };
   const src = doc("./assets/tra-cuu/tra-cuu.js");
-  const block = (src.split("/*SEARCH-START*/")[1] || "").split("/*SEARCH-END*/")[0].trim();
+  const block = layKhoi(src, "SEARCH");
   if (!block) return hong("không thấy khối /*SEARCH-START*/ … /*SEARCH-END*/ trong tra-cuu.js");
   const tc = JSON.parse(doc("./assets/tra-cuu/data/trieu-chung.json"));
   const tv = JSON.parse(doc("./assets/tra-cuu/data/thu-vien.json"));
-  const hang = [];
-  for (;;) {
-    const code = dung(hang, block);
-    const loi = thu(code, tc, tv);
-    if (!loi) return code;
-    const ten = (/^(\w+) is not defined$/.exec(loi) || [])[1];
-    const h = ten && !hang.some((x) => x.ten === ten) && layHang(src, ten);
-    if (!h) return hong(loi);
-    hang.push(h);
-    hang.sort((a, b) => a.i - b.i);
-  }
+  const { code, loi } = ghepHang(src, (hang) => dung(hang, block), (ma) => thu(ma, tc, tv));
+  return loi ? hong(loi) : code;
 }
