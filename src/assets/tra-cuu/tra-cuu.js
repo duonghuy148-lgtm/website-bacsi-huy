@@ -653,11 +653,11 @@ const COMBO = [
   { all: ['ra-mau'], any: ['chong-mat'], m: 4, t: 'Ra máu kèm choáng, chóng mặt: có thể đang mất máu nhiều.' },
   { all: ['dau-chan'], any: ['kho-tho', 'dau-nguc'], m: 4, t: 'Sưng đau một bên chân kèm khó thở hoặc đau ngực: có thể cục máu đông đã lên phổi.' },
   { pick: ['dau-dau', 'nhin-mo', 'phu', 'dau-tren-ron', 'huyet-ap'], n: 2, tu: 20, m: 3, t: 'Có từ hai dấu hiệu trong nhóm đau đầu, nhìn mờ, phù, đau trên rốn, huyết áp cao, từ tuần 20: cần loại trừ tiền sản giật.' },
-  // Mẹ sau sinh và em bé: bản nháp 19/12/2026, chờ bác sĩ duyệt.
+  // Mẹ sau sinh và em bé: bác sĩ duyệt ngày 24/12/2026.
   { all: ['ss-chan'], any: ['ss-kho-tho'], m: 3, t: 'Phù hoặc sưng chân kèm khó thở sau sinh: cần loại trừ cục máu đông ở phổi hoặc bệnh tim sau sinh.' },
   { all: ['be-non'], any: ['be-tieu-chay'], m: 2, t: 'Bé vừa nôn vừa tiêu chảy: dễ mất nước, nhất là bé dưới 6 tháng.' },
   { all: ['be-vang-da'], any: ['be-bu-kem', 'be-sot'], m: 3, t: 'Vàng da kèm bú kém hoặc sốt: cần khám ngay để loại trừ vàng da nặng hoặc nhiễm khuẩn.' },
-  // Bản nháp 23/12/2026, chờ bác sĩ duyệt. Mức không cao hơn câu "Kèm …" đã có trong trang từng triệu chứng; câu đó xếp Gọi 115
+  // Bác sĩ duyệt ngày 24/12/2026. Mức không cao hơn câu "Kèm …" đã có trong trang từng triệu chứng; câu đó xếp Gọi 115
   // thì cặp chỉ ra Đi khám ngay, vì chọn hai triệu chứng chưa chắc đã là mức nặng nhất (câu Gọi 115 vẫn hiện để trả lời tiếp).
   // Mang thai
   { all: ['ra-mau'], any: ['dau-bung', 'go-bung', 'dau-chau'], m: 3, t: 'Ra máu kèm đau bụng, đau vùng chậu hoặc gò bụng: cần loại trừ dọa sảy, thai ngoài tử cung, nhau bong non, chuyển dạ sớm.' },

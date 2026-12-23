@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 const doc = (f) => JSON.parse(readFileSync(new URL(`../assets/tra-cuu/data/${f}.json`, import.meta.url), "utf8"));
 
 // Ngày sửa nội dung gần nhất và ngày bác sĩ duyệt (để trống khi chưa duyệt). Đổi khi cập nhật dữ liệu.
-const CAP_NHAT = "2026-12-23";
-const DUYET = "";
+const CAP_NHAT = "2026-12-24";
+const DUYET = "2026-12-24";
 
 // mã triệu chứng: [đường dẫn, tên trên trang]. Đường dẫn đã lên Google thì đừng đổi.
 const TRANG = {

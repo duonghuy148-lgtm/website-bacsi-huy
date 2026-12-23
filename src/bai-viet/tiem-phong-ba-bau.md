@@ -3,6 +3,7 @@ title: "Mẹ bầu cần tiêm những mũi vắc xin nào?"
 description: "Các mũi tiêm phòng mẹ bầu nên tiêm: uốn ván, ho gà, cúm; mũi nào cần tiêm trước khi có thai, mũi nào không tiêm khi mang thai và lỡ tiêm thì sao."
 category: Thai sản
 date: 2026-12-07
+updated: 2026-12-24
 image: /assets/images/bai-viet/tiem-phong-ba-bau.jpg
 imageAlt: "Mẹ bầu mỉm cười sau khi tiêm phòng, trên bắp tay có miếng băng nhỏ"
 imageCredit: "minh họa, tạo bằng AI"
@@ -12,7 +13,7 @@ Trong thai kỳ, các mũi tiêm phòng quan trọng nhất là uốn ván, ho g
 
 ## Các mũi nên tiêm khi mang thai
 
-**1. Uốn ván.** Theo hướng dẫn của Bộ Y tế, mẹ bầu cần được tiêm phòng uốn ván để phòng uốn ván cho cả mẹ và bé sơ sinh. Mẹ chưa tiêm lần nào hoặc không nhớ đã tiêm chưa thường được tiêm 2 mũi, cách nhau ít nhất 1 tháng, mũi thứ hai cách ngày dự sinh ít nhất 1 tháng. Mẹ đã tiêm đủ từ trước có thể chỉ cần 1 mũi nhắc hoặc không cần tiêm thêm. Mang theo sổ tiêm chủng để bác sĩ tính số mũi cho đúng.
+**1. Uốn ván.** Theo hướng dẫn của Bộ Y tế, mẹ bầu cần được tiêm phòng uốn ván để phòng uốn ván cho cả mẹ và bé sơ sinh. Mẹ chưa tiêm lần nào hoặc không nhớ đã tiêm chưa thường được tiêm 2 mũi, cách nhau ít nhất 1 tháng, mũi thứ hai cách ngày dự sinh ít nhất 2 tuần. Mẹ đã tiêm đủ từ trước có thể chỉ cần 1 mũi nhắc hoặc không cần tiêm thêm. Mang theo sổ tiêm chủng để bác sĩ tính số mũi cho đúng.
 
 **2. Ho gà (vắc xin phối hợp bạch hầu, uốn ván, ho gà).** Ho gà ở trẻ dưới 3 tháng tuổi có thể rất nặng, nhưng bé chỉ bắt đầu tiêm ho gà lúc 2 tháng. Mẹ tiêm khi mang thai giúp bé có sẵn kháng thể ngay từ lúc chào đời. Nhiều nước khuyến cáo tiêm ở mỗi lần mang thai, thời điểm tốt nhất khoảng tuần 27–36. Mũi này đã có thành phần uốn ván, bác sĩ sẽ tư vấn để mẹ không phải tiêm uốn ván lặp lại không cần thiết.
 
@@ -48,6 +49,8 @@ Xem thêm phần chuẩn bị trước khi mang thai trong bài [Khám thai lầ
 ## Tài liệu tham khảo
 
 - Bộ Y tế. Hướng dẫn quốc gia về các dịch vụ chăm sóc sức khỏe sinh sản (Quyết định 4128/QĐ-BYT, 2016).
+- Bộ Y tế. Thông tư 52/2025/TT-BYT, lịch tiêm vắc xin uốn ván cho phụ nữ có thai.
+- WHO. Protecting all against tetanus (2019).
 - WHO. Vaccines against influenza: WHO position paper (2022); Pertussis vaccines: WHO position paper (2015).
 - CDC. Guidelines for Vaccinating Pregnant Persons.
 - ACOG. Maternal Immunization (Committee Opinion No. 741, 2018).
