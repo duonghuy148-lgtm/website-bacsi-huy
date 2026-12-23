@@ -270,7 +270,8 @@ function renderRing() {
   if (DT !== 'thai') { renderRingB(el); return; }
   const g = ga(), ok = okGA(g), cur = ok ? Math.min(g.w, 39) : -1;
   const cx = 120, cy = 120, r = 96;
-  const col = k => (k < 14 ? '#bfe6dd' : k < 28 ? '#7fd0c0' : '#46b9a3'); /* website: màu xanh ngọc của web */
+  const mau = LH.data ? ['#bfe6dd', '#7fd0c0', '#46b9a3'] : ['#bfe3cf', '#86cba7', '#4fb486']; /* website: màu xanh ngọc của web */
+  const col = k => mau[k < 14 ? 0 : k < 28 ? 1 : 2];
   let p = '';
   for (let k = 0; k < 40; k++) {
     const a0 = (-90 + k * 9 + 0.8) * Math.PI / 180, a1 = (-90 + (k + 1) * 9 - 0.8) * Math.PI / 180;

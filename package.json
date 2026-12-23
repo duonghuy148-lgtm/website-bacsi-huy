@@ -4,7 +4,8 @@
   "scripts": {
     "build": "eleventy",
     "start": "eleventy --serve",
-    "kiem-tra": "node tools/kiem-tra-tra-cuu.mjs"
+    "kiem-tra": "node tools/kiem-tra-tra-cuu.mjs",
+    "xuat-ban-goc": "node tools/xuat-ban-goc.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.2"

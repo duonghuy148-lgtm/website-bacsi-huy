@@ -9,10 +9,12 @@
 //   5. Mức cần giữ (GIU): những câu bác sĩ đã xếp, tuần thai nào thì ra mức nào.
 //   6. Trang "Dấu hiệu nguy hiểm": mỗi dòng phải khớp câu hỏi và mức trong dữ liệu.
 //   7. Trang riêng của từng triệu chứng (/trieu-chung/…): đủ trang, đủ dấu hiệu, đúng mức.
+//   8. Bản gốc trên Claude: tách được phần chỉ web khỏi trang .njk, không còn dấu xung đột; nhắc nếu bản gốc đang kém web.
 // Có lỗi thì in từng dòng và thoát với mã 1. Lệnh `npm run build` không chạy bộ này, nên bài viết vẫn đăng bình thường.
 import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
 import { layKhoi, ghepHang } from "./tra-cuu-khoi.mjs";
+import { VENDOR, CSS, JS, PAGE, tachBanGoc, tachWeb, phanBanGoc, khacBanGoc } from "./tra-cuu-gop.mjs";
 
 const R = new URL("../", import.meta.url);
 const doc = (p) => readFileSync(new URL(p, R), "utf8");
@@ -421,6 +423,18 @@ for (const [ids, tra, theo] of GIU) for (const [w, m] of Object.entries(theo)) {
     // Mỗi câu hỏi phải có mặt trong danh sách dấu hiệu của trang, ở đúng mức.
     byId[t.id].hoi.forEach((q) => can(t.dauHieu[q.m].some((x) => x.q.toLowerCase().endsWith(q.q.toLowerCase())), `Trang riêng ${t.id}: thiếu dấu hiệu “${q.q}”`));
   });
+}
+
+/* ---------- 8. bản gốc trên Claude ---------- */
+{
+  for (const p of [CSS, JS, PAGE]) can(!/^(<{7}|>{7}) /m.test(doc(p)), `${p} còn dấu xung đột <<<<<<< hoặc >>>>>>>`);
+  try {
+    const web = tachWeb(doc), p = phanBanGoc(web), sot = p.body.match(/\{[{%#].{0,60}/);
+    can(!sot, `${PAGE}: mã của web nằm ngoài khối {# chỉ web #}: ${sot && sot[0]}`);
+    new vm.Script(p.js);
+    const khac = khacBanGoc(web, tachBanGoc(doc(VENDOR), VENDOR));
+    if (khac.length) nhac.push(`Bản gốc trên Claude chưa có các chỗ mới sửa trên web (${khac.join(", ")}). Khi bác sĩ duyệt, tạo bản mới bằng tools/xuat-ban-goc.mjs.`);
+  } catch (e) { can(false, `Không tách được bản gốc từ web: ${e.message}`); }
 }
 
 for (const x of nhac) console.log("Lưu ý:", x);

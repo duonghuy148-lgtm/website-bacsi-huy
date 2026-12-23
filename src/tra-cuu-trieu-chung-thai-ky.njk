@@ -39,9 +39,15 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 <body data-data="/assets/tra-cuu/data/" data-ver="{{ '/assets/tra-cuu/data/' | assetHash }}" data-zalo="{{ zaloHref }}" data-dat-lich="/#dat-lich" data-bs="{{ site.doctorName }}"{% if site.hoursConfirmed %} data-gio="{{ site.hours | dump }}" data-pk="{{ site.clinicName }}, {{ site.clinicAddress }}."{% endif %} data-trang="{{ trieuChung.duongDan | dump }}" data-ten="Tra cứu triệu chứng thai kỳ ({{ site.url | replace('https://', '') }})">
 <div class="strip"><div class="wrap"><span><b>Không thay thế khám bác sĩ.</b><span class="opt"> Thông tin chỉ để tham khảo.</span></span><span>Cấp cứu: <a href="tel:115">gọi 115</a></span></div></div>
 <header class="top"><div class="wrap">
+{# chỉ web #}
   <a class="brand" href="/" aria-label="Về trang chủ {{ site.doctorName }}">
     <span class="mark" aria-hidden="true">MH</span>
     <span><b>{{ site.doctorName }}</b><small>Tra cứu triệu chứng thai kỳ</small></span>
+{# bản gốc:
+  <a class="brand" href="#tra-cuu" aria-label="Về trang tra cứu">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--pri)"/><circle cx="17" cy="11" r="4.2" fill="var(--on-pri)"/><path d="M13.5 32c0-5 .6-9.6 2.3-12.6 1-1.7 3.2-2 4.4-.4 1.2 1.6 1.4 3.3 3.3 4.2 2.6 1.3 3.7 3.4 3.3 5.8-.3 1.7-1.2 2.8-2.4 3" fill="none" stroke="var(--on-pri)" stroke-width="2.6" stroke-linecap="round"/><circle cx="23.4" cy="26.6" r="2.2" fill="var(--on-pri)"/></svg>
+    <span><b>Mẹ bầu tra cứu</b><small>Mang thai · sau sinh · bé 0–6 tháng</small></span>
+#}
   </a>
   <nav class="tabs" aria-label="Mục chính">
     <a href="#tra-cuu" data-v="home">Tra cứu</a>
@@ -58,7 +64,9 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 <section id="v-home" class="view">
   <div class="hero band"><div class="wrap grid">
     <div>
+{# chỉ web #}
       <nav class="crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">›</span><span>Tra cứu triệu chứng thai kỳ</span></nav>
+{# hết chỉ web #}
       <div class="dtsw" role="group" aria-label="Bạn đang tra cứu cho ai">
         <button type="button" data-set-dt="thai" aria-pressed="true">Đang mang thai</button><button type="button" data-set-dt="me" aria-pressed="false">Mẹ sau sinh</button><button type="button" data-set-dt="be" aria-pressed="false">Em bé 0–6 tháng</button>
       </div>
@@ -166,6 +174,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
     <div class="ggrid" id="groups"></div>
   </div></div>
 
+{# chỉ web #}
   <div class="band bs-band" data-dt-show="thai me"><div class="wrap">
     <div class="bs-card">
       <div>
@@ -182,6 +191,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
     </div>
   </div></div>
 
+{# hết chỉ web #}
   <div class="band alt" data-dt-show="thai"><div class="wrap">
     <div class="sec-h"><h2>Các mốc khám thai quan trọng</h2><a href="#bai-lich-kham">Xem giải thích từng mốc</a></div>
     <div class="tl" id="tl-home"></div>
@@ -401,6 +411,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
 <footer><div class="wrap">
   <p><b>Lưu ý quan trọng.</b> Trang này cung cấp thông tin tham khảo cho phụ nữ mang thai, mẹ sau sinh và cha mẹ có con dưới 6 tháng, không thay thế việc khám, chẩn đoán và điều trị của bác sĩ. Kết quả kiểm tra chỉ là gợi ý mức độ cần đi khám, không phải chẩn đoán. Khi lo lắng, hãy đi khám. Khi có dấu hiệu nguy hiểm, gọi <a href="tel:115">115</a> hoặc đến bệnh viện gần nhất.</p>
   <p>Dữ liệu bạn nhập (tuổi thai, ngày sinh của bé, số điện thoại, bộ đếm) chỉ lưu trên trình duyệt của máy này. Câu trả lời được giữ đến khi bạn đóng trang, tối đa 6 giờ, và không gửi đi đâu.</p>
+{# chỉ web #}
   <div class="ft-doc">
     <div>
       <a class="brand" href="/"><span class="mark" aria-hidden="true">MH</span><span><b>{{ site.doctorName }}</b><small>{{ site.title }}</small></span></a>
@@ -410,6 +421,7 @@ description: Mẹ bầu, mẹ sau sinh và cha mẹ có con dưới 6 tháng ch�
     <div><h3>Liên hệ</h3><ul><li>{{ site.clinicName }}</li><li>{{ site.clinicAddress }}</li><li>Hotline/Zalo: <a href="tel:{{ site.phone | replace(' ', '') }}">{{ site.phone }}</a></li>{% if site.facebook %}<li><a href="{{ site.facebook }}" target="_blank" rel="noopener">Facebook bác sĩ</a></li>{% endif %}</ul></div>
   </div>
   {% if site.clinicLicense and site.clinicLicense.indexOf('[') == -1 %}<p class="ft-legal">Giấy phép hoạt động phòng khám: {{ site.clinicLicense }}</p>{% endif %}
+{# hết chỉ web #}
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="dlgT">

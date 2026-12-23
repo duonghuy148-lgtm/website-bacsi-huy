@@ -2,28 +2,21 @@
 //
 //   node tools/cap-nhat-tra-cuu.mjs <bản-mới.html> [--goc <bản-cũ.html>]
 //
-// Bản cũ (gốc để so) mặc định là vendor/tra-cuu/me-bau-tra-cuu.html: đúng bản đang chạy trên web.
-// Việc làm:
-//   1. Dữ liệu nhúng (thẻ #du-lieu-nhung) -> src/assets/tra-cuu/data/<tên>.json, mỗi mục một dòng.
-//   2. CSS mới thay phần đầu tra-cuu.css (giữ chú thích đầu file và phần "PHẦN THÊM CHO WEBSITE").
-//   3. JS và HTML: gộp 3 chiều (gốc, bản web đang có các chỗ "website:", bản mới) bằng git merge-file,
-//      nên các chỗ sửa cho web được giữ. Chỗ nào cả hai bên cùng sửa thì để dấu <<<<<<< ======= >>>>>>>
-//      cho người cập nhật chọn tay.
-//   4. Script nhỏ trong <head> của bản mới (ví dụ đặt data-dt cho <html> trước khi hiện trang) thay vào
+// Bản cũ (gốc để so) mặc định là vendor/tra-cuu/me-bau-tra-cuu.html: bản bác sĩ gửi lần trước.
+// Việc làm: gộp 3 chiều (gốc, bản web, bản mới), nên cả chỗ bác sĩ sửa lẫn chỗ đã sửa trên web đều được giữ.
+//   1. Dữ liệu nhúng (thẻ #du-lieu-nhung) -> src/assets/tra-cuu/data/<tên>.json: gộp theo từng mục, từng trường. Chỗ hai bên
+//      cùng sửa khác nhau thì lấy bản mới của bác sĩ và in ra để xem lại.
+//   2. Phần gốc của tra-cuu.css (trước dòng "PHẦN THÊM CHO WEBSITE"), tra-cuu.js, phần HTML trong trang .njk: gộp bằng
+//      git merge-file (khối {# chỉ web #} trong .njk được giữ riêng). Chỗ hai bên cùng sửa thì để dấu <<<<<<< ======= >>>>>>> cho người cập nhật chọn tay.
+//   3. Script nhỏ trong <head> của bản mới (ví dụ đặt data-dt cho <html> trước khi hiện trang) thay vào
 //      giữa hai dòng {# tra-cuu-head: bắt đầu ... #} và {# tra-cuu-head: hết #} của trang .njk.
-//   5. Chép bản mới vào vendor/tra-cuu/me-bau-tra-cuu.html làm gốc cho lần sau.
-// Xem docs/tra-cuu-trieu-chung.md.
-import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
+//   4. Chép bản mới vào vendor/tra-cuu/me-bau-tra-cuu.html làm gốc cho lần sau.
+//   5. Chạy bộ kiểm tra (tools/kiem-tra-tra-cuu.mjs) để biết bản mới có làm mất luật an toàn nào không.
+// Chiều ngược lại (đưa chỗ đã sửa trên web về bản gốc): tools/xuat-ban-goc.mjs. Xem docs/tra-cuu-trieu-chung.md.
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
-const VENDOR = "vendor/tra-cuu/me-bau-tra-cuu.html";
-const CSS = "src/assets/tra-cuu/tra-cuu.css";
-const JS = "src/assets/tra-cuu/tra-cuu.js";
-const PAGE = "src/tra-cuu-trieu-chung-thai-ky.njk";
-const DATA = "src/assets/tra-cuu/data";
-const WEB_MARK = "/* ===================== PHẦN THÊM CHO WEBSITE";
+import { resolve } from "node:path";
+import { VENDOR, CSS, JS, PAGE, DATA, tachBanGoc, tachWeb, tachChiWeb, ghepChiWeb, gopChu, gopDuLieu, inXungDot, chuCss, chuTrang, chuData } from "./tra-cuu-gop.mjs";
 
 const args = process.argv.slice(2);
 const gi = args.indexOf("--goc");
@@ -33,106 +26,62 @@ if (!moiPath) {
   console.error("Cách dùng: node tools/cap-nhat-tra-cuu.mjs <bản-mới.html> [--goc <bản-cũ.html>]");
   process.exit(1);
 }
-
-function tach(html, ten) {
-  const lay = (re, phan) => {
-    const m = html.match(re);
-    if (!m) throw new Error(`${ten}: không tìm thấy ${phan}`);
-    return m[1];
-  };
-  const nhung = html.match(/<script type="application\/json" id="du-lieu-nhung">([\s\S]*?)<\/script>/);
-  const head = html.slice(0, Math.max(0, html.indexOf("</head>")));
-  return {
-    dau: [...head.matchAll(/<script>[\s\S]*?<\/script>/g)].map((m) => m[0]).join("\n"),
-    css: lay(/<style>\n([\s\S]*?)<\/style>/, "<style>"),
-    body: lay(/<body[^>]*>\n([\s\S]*?)<script>\n/, "phần HTML giữa <body> và <script>"),
-    js: lay(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/, "<script> chính"),
-    data: nhung ? JSON.parse(nhung[1]) : null,
-  };
-}
-
-const tmp = mkdtempSync(join(tmpdir(), "tra-cuu-"));
-function gop3(web, goc, moi, ten) {
-  const [a, b, c] = ["web", "goc", "moi"].map((x) => join(tmp, `${ten}.${x}`));
-  writeFileSync(a, web);
-  writeFileSync(b, goc);
-  writeFileSync(c, moi);
-  const r = spawnSync("git", ["merge-file", "-L", "web", "-L", "goc", "-L", "moi", a, b, c]);
-  if (r.status === null || r.status < 0 || r.status > 127) throw new Error(`git merge-file lỗi: ${r.stderr}`);
-  return { text: readFileSync(a, "utf8"), xungDot: r.status };
-}
-
-const goc = tach(readFileSync(gocPath, "utf8"), gocPath);
-const moi = tach(readFileSync(moiPath, "utf8"), moiPath);
-const bao = [];
+const goc = tachBanGoc(readFileSync(gocPath, "utf8"), gocPath), moi = tachBanGoc(readFileSync(moiPath, "utf8"), moiPath);
+const web = tachWeb((p) => readFileSync(p, "utf8")), bao = [];
+let conXungDot = false;
 
 // 1. Dữ liệu
 if (moi.data) {
-  for (const [k, v] of Object.entries(moi.data)) {
-    const one = (x) => JSON.stringify(x);
-    writeFileSync(join(DATA, `${k}.json`), Array.isArray(v) ? `[\n${v.map(one).join(",\n")}\n]\n` : `${one(v)}\n`);
+  const ghi = { xungDot: [], doiChu: [] }, doi = [];
+  for (const k of Object.keys(moi.data)) {
+    const chu = chuData(gopDuLieu(web.data[k], (goc.data || {})[k], moi.data[k], k, ghi));
+    if (chu !== (web.data[k] === undefined ? "" : chuData(web.data[k]))) doi.push(k);
+    writeFileSync(`${DATA}/${k}.json`, chu);
   }
-  bao.push(`Dữ liệu: đã ghi ${Object.keys(moi.data).length} file vào ${DATA}/ (${Object.keys(moi.data).join(", ")}).`);
+  bao.push(`Dữ liệu: ${doi.length ? `đã cập nhật ${doi.join(", ")}` : "không đổi"}.`);
+  if (ghi.doiChu.length) bao.push(`Dữ liệu: ${ghi.doiChu.length} câu bác sĩ đã sửa lời, web giữ các thuộc tính thêm của câu cũ. Hãy xem có còn đúng không:\n${ghi.doiChu.map((x) => `  - ${x.noi}\n      cũ:  ${x.cu}\n      mới: ${x.chu}`).join("\n")}`);
+  if (ghi.xungDot.length) bao.push(`Dữ liệu: ${ghi.xungDot.length} chỗ cả bác sĩ và web cùng sửa, đang lấy bản mới của bác sĩ (mục bác sĩ đã bỏ mà web có sửa thì đang giữ lại). Hãy xem lại:\n${inXungDot(ghi.xungDot)}`);
 } else {
-  bao.push("Dữ liệu: bản mới không có dữ liệu nhúng, hãy chép thư mục data/ của artifact vào " + DATA + "/.");
+  bao.push(`Dữ liệu: bản mới không có dữ liệu nhúng, hãy chép thư mục data/ của artifact vào ${DATA}/ rồi so với bản cũ (git diff).`);
 }
 
-// 2. CSS
-{
-  const s = readFileSync(CSS, "utf8");
-  const dau = s.slice(0, s.indexOf("*/\n") + 3);
-  const i = s.indexOf(WEB_MARK);
-  if (i < 0) throw new Error(`${CSS}: không thấy dòng "PHẦN THÊM CHO WEBSITE"`);
-  writeFileSync(CSS, dau + moi.css.replace(/\n*$/, "\n") + "\n" + s.slice(i));
-  bao.push("CSS: đã thay phần gốc, giữ phần thêm cho website.");
+// 2. CSS, JS, HTML (HTML: gộp phần chung với bản gốc, rồi đặt các khối {# chỉ web #} trở lại)
+const chiWeb = tachChiWeb(web.body);
+for (const [k, file, ten, cu] of [["css", CSS, "CSS", web.css], ["js", JS, "JS", web.js], ["body", PAGE, "HTML", chiWeb.goc]]) {
+  const r = gopChu(cu, goc[k], moi[k], k);
+  bao.push(r.xungDot ? `${ten}: ${r.xungDot} chỗ xung đột trong ${file}, cần chọn tay.` : `${ten}: ${r.text === cu ? "không đổi" : "gộp xong, không xung đột"}.`);
+  conXungDot = conXungDot || r.xungDot > 0;
+  web[k] = k === "body" ? ghepChiWeb(r.text, chiWeb) : r.text;
 }
+writeFileSync(CSS, chuCss(web));
+writeFileSync(JS, web.dauJs + web.js);
 
-// 3a. JS
+// 3. Script đầu trang (trong <head>)
 {
-  const s = readFileSync(JS, "utf8");
-  const dau = s.slice(0, s.indexOf("*/\n") + 3);
-  const r = gop3(s.slice(dau.length), goc.js, moi.js, "js");
-  writeFileSync(JS, dau + r.text);
-  bao.push(r.xungDot ? `JS: ${r.xungDot} chỗ xung đột trong ${JS}, cần chọn tay.` : "JS: gộp xong, không xung đột.");
-}
-
-// 3b. HTML trong trang .njk (giữa thẻ <body ...> và <script src=...>)
-{
-  const L = readFileSync(PAGE, "utf8").split("\n");
-  const a = L.findIndex((l) => l.startsWith("<body "));
-  const b = L.findIndex((l, i) => i > a && l.startsWith("<script src="));
-  if (a < 0 || b < 0) throw new Error(`${PAGE}: không thấy <body ...> hoặc <script src=...>`);
-  const r = gop3(L.slice(a + 1, b).join("\n") + "\n", goc.body, moi.body, "html");
-  writeFileSync(PAGE, [...L.slice(0, a + 1), r.text.replace(/\n$/, ""), ...L.slice(b)].join("\n"));
-  bao.push(r.xungDot ? `HTML: ${r.xungDot} chỗ xung đột trong ${PAGE}, cần chọn tay.` : "HTML: gộp xong, không xung đột.");
-}
-
-// 4. Script đầu trang (trong <head>)
-{
-  const L = readFileSync(PAGE, "utf8").split("\n");
-  const a = L.findIndex((l) => l.startsWith("{# tra-cuu-head: bắt đầu"));
-  const b = L.findIndex((l, i) => i > a && l.startsWith("{# tra-cuu-head: hết"));
+  const L = web.truoc, a = L.findIndex((l) => l.startsWith("{# tra-cuu-head: bắt đầu")), b = L.findIndex((l, i) => i > a && l.startsWith("{# tra-cuu-head: hết"));
   if (a < 0 || b < 0) {
     bao.push(moi.dau ? `Script đầu trang: KHÔNG thấy dòng {# tra-cuu-head: ... #} trong ${PAGE}, cần chép tay script trong <head> của bản mới.` : "Script đầu trang: bản mới không có.");
   } else {
-    const raw = /\{[{%#]/.test(moi.dau);
-    const dau = moi.dau ? (raw ? `{% raw %}${moi.dau}{% endraw %}` : moi.dau).split("\n") : [];
+    const dau = moi.dau ? (/\{[{%#]/.test(moi.dau) ? `{% raw %}${moi.dau}{% endraw %}` : moi.dau).split("\n") : [];
     const cu = L.slice(a + 1, b).join("\n");
-    writeFileSync(PAGE, [...L.slice(0, a + 1), ...dau, ...L.slice(b)].join("\n"));
+    web.truoc = [...L.slice(0, a + 1), ...dau, ...L.slice(b)];
     bao.push(cu === dau.join("\n") ? "Script đầu trang: không đổi." : "Script đầu trang: đã thay theo bản mới.");
   }
 }
+writeFileSync(PAGE, chuTrang(web));
 
-// 5. Gốc cho lần sau
-if (moiPath !== VENDOR) {
+// 4. Gốc cho lần sau
+if (resolve(moiPath) !== resolve(VENDOR)) {
   mkdirSync("vendor/tra-cuu", { recursive: true });
   copyFileSync(moiPath, VENDOR);
   bao.push(`Đã lưu bản mới vào ${VENDOR}.`);
 }
-rmSync(tmp, { recursive: true, force: true });
-
 console.log(bao.join("\n"));
+
+// 5. Bộ kiểm tra
+if (conXungDot) console.log("\nSửa xong các chỗ xung đột rồi chạy: npm run kiem-tra");
+else { console.log("\nBộ kiểm tra:"); process.exitCode = spawnSync(process.execPath, ["tools/kiem-tra-tra-cuu.mjs"], { stdio: "inherit" }).status || 0; }
 console.log(
-  "\nViệc còn lại: sửa các chỗ xung đột (nếu có); thêm width/height cho thẻ <svg> mới; chạy npm run build " +
-    "và thử trang /tra-cuu-trieu-chung-thai-ky/ cùng ô tra cứu ở trang chủ."
+  "\nViệc còn lại: sửa chỗ xung đột và chỗ bộ kiểm tra báo (nếu có); thêm width/height cho thẻ <svg> mới; chạy npm run build " +
+    "và thử trang /tra-cuu-trieu-chung-thai-ky/, một trang /trieu-chung/… cùng ô tra cứu ở trang chủ."
 );
