@@ -469,3 +469,19 @@ label.check input{width:1.1rem;height:1.1rem;margin:.2rem 0 0;padding:0;flex:non
 .tc-ds span{flex:none;font-size:.8rem;font-weight:600;color:var(--xanh)}
 .tc-ds .m2{color:var(--cam)}.tc-ds .m3,.tc-ds .m4{color:var(--do)}
 .tc-bai{margin-top:1.6rem;padding:.9rem 1.1rem;border-radius:12px;background:var(--accent-soft)}
+
+/* lối vào Ngôi nhà kiến thức (/kien-thuc/) ở trang chủ */
+.lib{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.6rem clamp(1.8rem,4vw,3rem);align-items:center;padding:clamp(1.3rem,3.5vw,2.6rem);border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,var(--accent-soft),var(--bg-soft))}
+.lib-intro h2{margin-top:.4rem}
+.lib-intro .desc{color:var(--muted);margin-top:.8rem;max-width:46ch}
+.lib-intro .btn{margin-top:1.4rem;white-space:normal}
+.lib-cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.lib-cats a{--mau:var(--accent);--nen:var(--accent-soft);display:flex;align-items:center;gap:.8rem;height:100%;padding:.75rem .85rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.lib-cats a.sos{--mau:var(--rose);--nen:var(--rose-soft)}
+.lib-cats a:hover{border-color:var(--mau)}
+.lib-cats svg{box-sizing:content-box;flex:none;width:24px;height:24px;padding:9px;border-radius:12px;background:var(--nen);color:var(--mau);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lib-cats span{min-width:0}
+.lib-cats b{display:block;font-weight:600;font-size:.95rem;line-height:1.35;text-wrap:balance}
+.lib-cats small{display:block;margin-top:.1rem;font-size:.8rem;color:var(--muted)}
+@media (max-width:900px){.lib{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.lib-cats{gap:.6rem}.lib-cats a{flex-direction:column;align-items:flex-start;gap:.55rem;padding:.8rem}.lib-cats b{font-size:.92rem}}
