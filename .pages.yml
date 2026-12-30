@@ -77,7 +77,6 @@ content:
       - { name: zalo, label: Số Zalo (chỉ số, ví dụ 0912345678), type: string }
       - { name: email, label: Email, type: string }
       - { name: experienceYears, label: Số năm kinh nghiệm, type: string }
-      - { name: licenseNumber, label: Số chứng chỉ hành nghề, type: string }
       - { name: clinicLicense, label: Số giấy phép hoạt động phòng khám, type: string }
       - { name: tiktok, label: Link kênh TikTok, type: string }
       - { name: tiktokHandle, label: Tên kênh TikTok, type: string }
