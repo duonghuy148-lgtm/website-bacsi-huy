@@ -41,6 +41,15 @@ Form chạy theo cách Zalo cho tới khi có link nhận câu hỏi. Muốn câ
 
 Trang `/tra-cuu-trieu-chung-thai-ky/`, lấy từ phần mềm bác sĩ làm trên Claude. Có trên menu **Công cụ**, trang chủ, chân trang và cột bên bài viết. Cách cập nhật khi bác sĩ sửa phần mềm: xem [docs/tra-cuu-trieu-chung.md](docs/tra-cuu-trieu-chung.md).
 
+## Ngôi nhà kiến thức (thư viện sức khỏe)
+
+Trang `/kien-thuc/`: 382 bài trong 10 chuyên mục, mỗi bài một tệp PDF. Lối vào ở trang chủ, menu **Chuyên mục** và chân trang. Nội dung do dự án thư viện của bác sĩ soạn, website chỉ gắn lên.
+
+- `kien-thuc/index.html` và `kien-thuc/pdf/` là bản gốc của dự án thư viện. **Không sửa nội dung, mã bài, phần cuối bài ở đây**: muốn sửa thì báo dự án thư viện để sửa cùng lúc trang, PDF và bản in.
+- Thay bản mới: chép đè `kien-thuc/index.html` và các PDF, rồi `npm run build`. Số bài, tên chuyên mục ở trang chủ và ngày trong sitemap tự đổi theo (`src/_data/kienThuc.mjs`). Thiếu PDF hoặc sai cấu trúc thì build dừng, web giữ bản đang chạy.
+- Khi build chỉ thêm vào phần đầu trang thẻ ảnh khi gửi link (`src/kien-thuc.11ty.js`).
+- Mã QR ở phòng khám trỏ vào `https://bsduongmanhuy.com/kien-thuc/#M` (chuyên mục) hoặc `#T54` (bài). **Đã in thì không đổi địa chỉ, không đổi mã bài.** Buộc phải đổi thì chuyển hướng địa chỉ cũ sang mới trong `src/_redirects`.
+
 ## Ảnh khi gửi link qua Zalo, Facebook
 
 - Bài viết: dùng ảnh của bài (`image` trong bài).

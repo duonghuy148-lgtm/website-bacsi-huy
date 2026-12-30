@@ -67,6 +67,7 @@ eleventyImport:
   <div class="wrap">
     <b>Tìm nhanh:</b>
     <a class="chip chip-hl" href="/tra-cuu-trieu-chung-thai-ky/">Tra cứu triệu chứng thai kỳ</a>
+    <a class="chip chip-hl" href="/kien-thuc/">Ngôi nhà kiến thức</a>
     <a class="chip" href="/chuyen-muc/thai-san/">Ra máu khi mang thai</a>
     <a class="chip" href="#kham-thai">Lịch khám thai</a>
     <a class="chip" href="/chuyen-muc/phau-thuat-phu-khoa/">U xơ tử cung</a>
@@ -133,6 +134,25 @@ eleventyImport:
   </div>
 </section>
 </div>
+
+{#- Lối vào thư viện sức khỏe /kien-thuc/. Tên chuyên mục, biểu tượng, số bài lấy từ trang thư viện (src/_data/kienThuc.mjs).
+    Biểu tượng: Tabler Icons, giấy phép MIT, © Paweł Kuna. -#}
+<section id="ngoi-nha-kien-thuc">
+  <div class="wrap">
+    <div class="lib">
+      <div class="lib-intro">
+        <p class="eyebrow">Thư viện sức khỏe</p>
+        <h2>Ngôi nhà kiến thức</h2>
+        <p class="desc">{{ kienThuc.docKy }} bài đọc kỹ và {{ kienThuc.hoiNhanh }} câu hỏi nhanh, viết dễ hiểu cho chị em và gia đình. Bài nào cũng có nguồn tham khảo và bản PDF để tải về.</p>
+        <a class="btn" href="/kien-thuc/">Mở Ngôi nhà kiến thức</a>
+      </div>
+      <ul class="lib-cats">
+        {% for c in kienThuc.chuyenMuc %}<li><a{% if c.ma == "K" %} class="sos"{% endif %} href="/kien-thuc/#{{ c.ma }}">{{ c.icon | safe }}<span><b>{{ c.ten | safe }}</b><small>{{ c.so }} bài</small></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
 
 <section class="soft" id="kien-thuc">
   <div class="wrap">

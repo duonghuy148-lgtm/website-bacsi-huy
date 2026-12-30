@@ -3,3 +3,5 @@
 # chuyển hướng (301/308) nên link chuyển hướng sẽ mất tên, mô tả và ảnh xem trước.
 /tra-cuu    /tra-cuu-trieu-chung-thai-ky/   200
 /tra-cuu/   /tra-cuu-trieu-chung-thai-ky/   200
+# Ngôi nhà kiến thức: gõ hoặc gửi link thiếu dấu / cuối vẫn mở thẳng, Zalo vẫn thấy tên và ảnh.
+/kien-thuc  /kien-thuc/   200
